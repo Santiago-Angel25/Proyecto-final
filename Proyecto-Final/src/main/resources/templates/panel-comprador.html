@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{buyer.panelTitle}">Panel comprador</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/i18n.css}" href="/css/i18n.css">
+    <link rel="stylesheet" th:href="@{/css/accessibility.css}" href="/css/accessibility.css">
+    <link rel="stylesheet" th:href="@{/css/panel-comprador.css}" href="/css/panel-comprador.css">
+</head>
+<body>
+    <aside class="buyer-sidebar">
+        <div class="buyer-account">
+            <img id="buyerAvatar" src="/css/assets/lgo.png" alt="Perfil">
+            <div>
+                <span th:text="#{buyer.hello}">Hola,</span>
+                <strong id="buyerName">Comprador</strong>
+            </div>
+        </div>
+        <button class="buyer-nav active" type="button" data-buyer-view="orders"><i class="bi bi-bag-check"></i><span th:text="#{buyer.myOrders}">Mis compras</span></button>
+        <button class="buyer-nav" type="button" data-buyer-view="returns"><i class="bi bi-arrow-counterclockwise"></i><span>Devoluciones</span></button>
+        <button class="buyer-nav js-open-wishlist" type="button"><i class="bi bi-heart"></i><span th:text="#{buyer.wishlist}">Wishlist</span></button>
+        <button class="buyer-nav js-open-cart" type="button"><i class="bi bi-cart"></i><span th:text="#{buyer.cart}">Carrito</span></button>
+        <button class="buyer-nav" type="button" data-buyer-view="profile"><i class="bi bi-person"></i><span th:text="#{buyer.personalInfo}">Informacion personal</span></button>
+        <button class="buyer-nav" type="button" data-buyer-view="password"><i class="bi bi-lock"></i><span th:text="#{buyer.changePassword}">Cambiar contrasena</span></button>
+        <a id="buyerSellerPanelLink" class="buyer-nav d-none" th:href="@{/panel-vendedor}" href="/panel-vendedor"><i class="bi bi-shop"></i><span>Volver al panel vendedor</span></a>
+        <a class="buyer-nav" th:href="@{/}" href="/"><i class="bi bi-house"></i><span th:text="#{common.backHome}">Volver a pagina principal</span></a>
+        <form class="buyer-logout" th:action="@{/logout}" action="/logout" method="post">
+            <button class="buyer-nav buyer-logout-button" type="submit"><i class="bi bi-box-arrow-right"></i><span th:text="#{common.logout}">Cerrar sesion</span></button>
+        </form>
+    </aside>
+
+    <main class="buyer-page">
+        <header class="buyer-hero">
+            <div class="buyer-hero-language" th:replace="~{fragments/language-selector :: languageSelector}"></div>
+            <h1 th:text="#{buyer.myOrders}">Mis compras</h1>
+            <p th:text="#{buyer.breadcrumbOrders}">Home &gt; Mi cuenta &gt; Mis compras</p>
+        </header>
+        <section id="buyerOrdersView" class="buyer-content buyer-view active">
+            <div class="buyer-title">
+                <h2 th:text="#{buyer.myOrders}">Mis compras</h2>
+                <div class="order-tabs">
+                    <button class="active" type="button" data-order-filter="" th:text="#{buyer.all}">Todos</button>
+                    <button type="button" data-order-filter="EN_CAMINO" th:text="#{buyer.onWay}">En camino</button>
+                    <button type="button" data-order-filter="ENTREGADO" th:text="#{buyer.delivered}">Entregado</button>
+                    <button type="button" data-order-filter="PREPARANDO" th:text="#{buyer.preparing}">Preparando</button>
+                </div>
+                <div class="buyer-search">
+                    <i class="bi bi-search"></i>
+                    <input id="buscarCompras" type="search" th:placeholder="#{buyer.searchOrders}" placeholder="Buscar producto, pedido o direccion">
+                </div>
+            </div>
+            <div id="listaPedidos" class="orders-list"></div>
+        </section>
+
+        <aside class="order-detail buyer-view active">
+            <div id="detallePedido" class="detail-empty">
+                <span th:text="#{buyer.selectOrder}">Selecciona un pedido para ver el rastreo.</span>
+            </div>
+        </aside>
+
+        <section id="buyerProfileView" class="buyer-content buyer-view">
+            <h2 th:text="#{buyer.personalInfo}">Informacion personal</h2>
+            <div class="profile-form">
+                <input id="buyerPerfilNombre" class="form-control" placeholder="Nombre">
+                <input id="buyerPerfilApellido" class="form-control" placeholder="Apellido">
+                <input id="buyerPerfilTelefono" class="form-control" placeholder="Telefono">
+                <input id="buyerPerfilFotoArchivo" class="form-control" type="file" accept="image/*">
+                <input id="buyerPerfilFotoUrl" class="form-control" placeholder="URL foto de perfil">
+                <button class="btn btn-dark" type="button" onclick="guardarPerfilComprador()">Guardar informacion</button>
+            </div>
+        </section>
+
+        <section id="buyerReturnsView" class="buyer-content buyer-view">
+            <div class="buyer-title">
+                <h2>Devoluciones</h2>
+                <p class="text-muted mb-0">Solicita o revisa el estado de los productos que quieres devolver.</p>
+            </div>
+            <div id="listaDevolucionesComprador" class="orders-list"></div>
+        </section>
+
+        <section id="buyerPasswordView" class="buyer-content buyer-view">
+            <h2 th:text="#{buyer.changePassword}">Cambiar contrasena</h2>
+            <div class="profile-form">
+                <input id="buyerPasswordActual" class="form-control" type="password" placeholder="Contrasena actual">
+                <input id="buyerPasswordNueva" class="form-control" type="password" placeholder="Nueva contrasena">
+                <button class="btn btn-dark" type="button" onclick="cambiarPasswordComprador()">Actualizar contrasena</button>
+            </div>
+        </section>
+    </main>
+
+    <div id="shopOverlay" class="shop-overlay" hidden></div>
+    <aside id="shopDrawer" class="shop-drawer" aria-hidden="true">
+        <div class="shop-drawer-head">
+            <h2 id="shopDrawerTitle">Carrito</h2>
+            <button id="cerrarShopDrawer" type="button" class="drawer-close" aria-label="Cerrar"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div id="shopDrawerBody" class="shop-drawer-body"></div>
+    </aside>
+
+    <div class="modal fade" id="modalRastreoComprador" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content tracking-modal">
+                <div class="modal-header">
+                    <h5 class="modal-title">Estado del rastreo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div id="modalRastreoBody" class="modal-body"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalSolicitarDevolucion" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Solicitar devolucion</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input id="devolucionDetalleId" type="hidden">
+                    <label class="form-label fw-bold" for="devolucionMotivo">Motivo</label>
+                    <textarea id="devolucionMotivo" class="form-control" rows="4" maxlength="700" placeholder="Cuenta por que quieres devolver este producto"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancelar</button>
+                    <button class="btn btn-danger" type="button" onclick="enviarSolicitudDevolucion()">Enviar solicitud</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/accessibility.js}" src="/js/accessibility.js"></script>
+    <script th:src="@{/js/shop-nav.js}" src="/js/shop-nav.js"></script>
+    <script th:inline="javascript">
+        window.buyerPanelI18n = {
+            myOrders: /*[[#{buyer.myOrders}]]*/ "Mis compras",
+            breadcrumbOrders: /*[[#{buyer.breadcrumbOrders}]]*/ "Home > Mi cuenta > Mis compras",
+            personalInfo: /*[[#{buyer.personalInfo}]]*/ "Informacion personal",
+            breadcrumbProfile: /*[[#{buyer.breadcrumbProfile}]]*/ "Home > Mi cuenta > Informacion personal",
+            changePassword: /*[[#{buyer.changePassword}]]*/ "Cambiar contrasena",
+            breadcrumbPassword: /*[[#{buyer.breadcrumbPassword}]]*/ "Home > Mi cuenta > Cambiar contrasena",
+            noSearch: /*[[#{buyer.noSearch}]]*/ "No hay compras con esa busqueda.",
+            noOrders: /*[[#{buyer.noOrders}]]*/ "Todavia no tienes compras registradas.",
+            noOrdersText: /*[[#{buyer.noOrdersText}]]*/ "Cuando compres algo, aqui vas a ver el seguimiento del pedido.",
+            noTracking: /*[[#{buyer.noTracking}]]*/ "Aun no hay pedidos para rastrear.",
+            order: /*[[#{buyer.order}]]*/ "Pedido",
+            packageTracking: /*[[#{buyer.packageTracking}]]*/ "Seguimiento del paquete",
+            deliveredToCustomer: /*[[#{buyer.deliveredToCustomer}]]*/ "Entregado al cliente",
+            viewFullStatus: /*[[#{buyer.viewFullStatus}]]*/ "Ver estado completo",
+            searchMoreProducts: /*[[#{buyer.searchMoreProducts}]]*/ "Buscar mas productos",
+            orderDetails: /*[[#{buyer.orderDetails}]]*/ "Detalles del pedido",
+            shipping: /*[[#{checkout.shipping}]]*/ "Envio",
+            total: /*[[#{common.total}]]*/ "Total",
+            address: /*[[#{admin.address}]]*/ "Direccion",
+            noAddress: /*[[#{buyer.noAddress}]]*/ "Sin direccion registrada",
+            paymentConfirmed: /*[[#{buyer.paymentConfirmed}]]*/ "Pago confirmado",
+            paymentConfirmedText: /*[[#{buyer.paymentConfirmedText}]]*/ "Recibimos tu pago.",
+            packagePreparing: /*[[#{buyer.packagePreparing}]]*/ "Preparando paquete",
+            packagePreparingText: /*[[#{buyer.packagePreparingText}]]*/ "El vendedor esta alistando los productos.",
+            packageOnWay: /*[[#{buyer.packageOnWay}]]*/ "Paquete en ruta",
+            packageOnWayText: /*[[#{buyer.packageOnWayText}]]*/ "El paquete va hacia tu ubicacion de entrega.",
+            packageDelivered: /*[[#{buyer.packageDelivered}]]*/ "Entregado",
+            packageDeliveredText: /*[[#{buyer.packageDeliveredText}]]*/ "Paquete entregado a cliente final."
+        };
+    </script>
+    <script th:src="@{/js/panel-comprador.js}" src="/js/panel-comprador.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalles del vendedor</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/i18n.css}" href="/css/i18n.css">
+    <link rel="stylesheet" th:href="@{/css/accessibility.css}" href="/css/accessibility.css">
+    <link rel="stylesheet" th:href="@{/css/vendedor-detalle.css}" href="/css/vendedor-detalle.css">
+</head>
+<body>
+    <header class="store-header">
+        <a href="/"><img src="/css/assets/lgo.png" alt="Logo"></a>
+        <div th:replace="~{fragments/language-selector :: languageSelector}"></div>
+        <a class="btn btn-outline-dark btn-sm" href="/catalogo">Volver al catalogo</a>
+    </header>
+    <main id="vendedorPerfil" class="store-shell">
+        <p class="text-muted">Cargando vendedor...</p>
+    </main>
+    <script th:src="@{/js/accessibility.js}" src="/js/accessibility.js"></script>
+    <script th:src="@{/js/vendedor-detalle.js}" src="/js/vendedor-detalle.js"></script>
+</body>
+</html>

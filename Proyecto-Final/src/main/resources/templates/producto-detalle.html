@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de producto</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/i18n.css}" href="/css/i18n.css">
+    <link rel="stylesheet" th:href="@{/css/accessibility.css}" href="/css/accessibility.css">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}" href="/css/estilo.css">
+    <link rel="stylesheet" th:href="@{/css/producto-detalle.css}" href="/css/producto-detalle.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light product-index-navbar px-3">
+        <button onclick="window.history.back()" class="back-button me-3" aria-label="Volver">
+            <i class="bi bi-arrow-left"></i> <span th:text="#{common.back}">Volver</span>
+        </button>
+
+        <a class="navbar-brand fw-bold" th:href="@{/}" href="/">
+            <img th:src="@{/css/assets/lgo.png}" src="/css/assets/lgo.png" alt="Logo">
+        </a>
+        <div class="ms-2" th:replace="~{fragments/language-selector :: languageSelector}"></div>
+
+        <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#detalleNavbar"
+                aria-controls="detalleNavbar" aria-expanded="false" aria-label="Abrir menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div id="detalleNavbar" class="collapse navbar-collapse">
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item"><a class="nav-link" href="/catalogo?categoria=CALZADO" th:text="#{nav.shoes}">CALZADO</a></li>
+                <li class="nav-item"><a class="nav-link" href="/catalogo?categoria=MUJER" th:text="#{nav.women}">MUJER</a></li>
+                <li class="nav-item"><a class="nav-link" href="/catalogo?categoria=HOMBRE" th:text="#{nav.men}">HOMBRE</a></li>
+                <li class="nav-item"><a class="nav-link" href="/catalogo?categoria=NINOS" th:text="#{nav.kids}">NINOS</a></li>
+                <li class="nav-item"><a class="nav-link" href="/catalogo?categoria=DEPORTE" th:text="#{nav.sport}">DEPORTE</a></li>
+                <li class="nav-item"><a class="nav-link text-danger" href="/catalogo?categoria=OUTLET" th:text="#{nav.outlet}">OUTLET</a></li>
+            </ul>
+
+            <form id="detalleBuscar" class="detail-search d-flex" role="search">
+                <input class="form-control" type="search" th:placeholder="#{common.search}" placeholder="Buscar">
+                <button class="home-icon-button" type="submit" aria-label="Buscar"><i class="bi bi-search"></i></button>
+            </form>
+            <div class="detail-actions-nav ms-lg-3">
+                <button class="home-icon-button js-open-wishlist" type="button" aria-label="Lista de deseos"><i class="bi bi-heart"></i></button>
+                <button class="home-icon-button js-open-cart" type="button" aria-label="Carrito"><i class="bi bi-bag"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <main id="detalleProducto" class="product-detail-shell">
+        <div class="detail-loading">Cargando producto...</div>
+    </main>
+
+    <div id="shopOverlay" class="shop-overlay" hidden></div>
+    <aside id="shopDrawer" class="shop-drawer" aria-hidden="true">
+        <div class="shop-drawer-head">
+            <h2 id="shopDrawerTitle">Carrito</h2>
+            <button id="cerrarShopDrawer" type="button" class="drawer-close" aria-label="Cerrar"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div id="shopDrawerBody" class="shop-drawer-body"></div>
+    </aside>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/accessibility.js}" src="/js/accessibility.js"></script>
+    <script th:src="@{/js/shop-nav.js}" src="/js/shop-nav.js"></script>
+    <script th:src="@{/js/producto-detalle.js}" src="/js/producto-detalle.js"></script>
+</body>
+</html>

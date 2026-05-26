@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{checkout.title}">Pago</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" th:href="@{/css/i18n.css}" href="/css/i18n.css">
+    <link rel="stylesheet" th:href="@{/css/accessibility.css}" href="/css/accessibility.css">
+    <link rel="stylesheet" th:href="@{/css/checkout.css}" href="/css/checkout.css">
+</head>
+<body>
+    <header class="checkout-header">
+        <a th:href="@{/}" href="/">
+            <img th:src="@{/css/assets/lgo.png}" src="/css/assets/lgo.png" alt="Logo">
+        </a>
+        <div th:replace="~{fragments/language-selector :: languageSelector}"></div>
+        <a class="btn btn-outline-dark btn-sm" href="/catalogo" th:text="#{checkout.keepBuying}">Seguir comprando</a>
+    </header>
+
+    <main class="checkout-layout">
+        <section class="checkout-main">
+            <section class="checkout-step">
+                <h1 th:text="#{checkout.deliveryTitle}">Elige la forma de entrega</h1>
+                <label class="option-card active">
+                    <input type="radio" name="entrega" value="domicilio" checked>
+                    <div>
+                        <strong th:text="#{checkout.homeDelivery}">Enviar a domicilio</strong>
+                        <p id="direccionSeleccionada" th:text="#{checkout.addressHelp}">Escribe tu direccion para calcular la entrega.</p>
+                        <button id="editarDireccion" class="link-button" type="button" th:text="#{checkout.changeAddress}">Modificar domicilio o elegir otro</button>
+                    </div>
+                    <span class="price" id="envioDomicilio">$ 18.600</span>
+                </label>
+
+                <div id="direccionPanel" class="address-panel">
+                    <label class="form-label" for="buscarDireccion" th:text="#{checkout.deliveryAddress}">Direccion de entrega</label>
+                    <div class="address-search">
+                        <input id="buscarDireccion" class="form-control" th:placeholder="#{checkout.addressPlaceholder}" placeholder="Ej: Calle 41 #19-50, Neiva">
+                        <button id="buscarDireccionBtn" class="btn btn-dark" type="button" th:text="#{common.search}">Buscar</button>
+                    </div>
+                    <button id="ubicacionActualBtn" class="btn btn-outline-dark mt-2" type="button">
+                        <i class="bi bi-geo-alt"></i> <span th:text="#{checkout.useCurrentLocation}">Usar ubicacion actual</span>
+                    </button>
+                    <div id="resultadosDireccion" class="address-results"></div>
+                    <div id="mapaDireccion" class="checkout-map"></div>
+                    <p class="form-text mb-0" th:text="#{checkout.moveMarker}">Puedes mover el marcador para ajustar el punto de entrega.</p>
+                </div>
+
+                <label class="option-card">
+                    <input type="radio" name="entrega" value="punto">
+                    <div>
+                        <strong th:text="#{checkout.pickupPoint}">Retirar en un punto de entrega</strong>
+                        <p th:text="#{checkout.pickupAddress}">Agencia deportiva - Calle 50 #20-05 - Alamos norte</p>
+                        <span class="muted" th:text="#{checkout.pickupSchedule}">Lunes a viernes: 8 a 12 h. y 14 a 18 h.</span>
+                    </div>
+                    <span class="price">$ 18.600</span>
+                </label>
+            </section>
+
+            <section class="checkout-step">
+                <h2 th:text="#{checkout.paymentTitle}">Elige como pagar</h2>
+                <label class="pay-option active">
+                    <input type="radio" name="pago" value="PSE" checked>
+                    <span class="pay-logo">PSE</span>
+                    <strong th:text="#{checkout.pse}">Transferencia con PSE</strong>
+                </label>
+                <label class="pay-option">
+                    <input type="radio" name="pago" value="Tarjeta">
+                    <span class="pay-logo"><i class="bi bi-credit-card"></i></span>
+                    <strong th:text="#{checkout.card}">Tarjeta debito o credito</strong>
+                </label>
+                <label class="pay-option">
+                    <input type="radio" name="pago" value="Efecty">
+                    <span class="pay-logo">$</span>
+                    <strong>Efecty</strong>
+                </label>
+            </section>
+        </section>
+
+        <aside class="checkout-summary">
+            <h2 th:text="#{checkout.summary}">Resumen de compra</h2>
+            <div id="checkoutItems"></div>
+            <hr>
+            <div class="summary-row"><span th:text="#{checkout.products}">Productos</span><strong id="subtotalCompra">$0</strong></div>
+            <div class="summary-row"><span th:text="#{checkout.shipping}">Envio</span><strong id="envioCompra">$0</strong></div>
+            <div class="summary-row total"><span th:text="#{common.total}">Total</span><strong id="totalCompra">$0</strong></div>
+            <button id="confirmarPago" class="btn btn-primary w-100 mt-3" type="button" th:text="#{checkout.pay}">Pagar</button>
+        </aside>
+    </main>
+
+    <div class="modal fade" id="modalFactura" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" th:text="#{checkout.invoiceGenerated}">Factura generada</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="facturaContenido" class="invoice-box"></div>
+                </div>
+                <div class="modal-footer">
+                    <a class="btn btn-outline-dark" href="/panel-comprador" th:text="#{checkout.viewOrders}">Ver mis compras</a>
+                    <button id="descargarFactura" class="btn btn-primary" type="button" th:text="#{checkout.downloadPdf}">Descargar PDF</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalCheckoutMensaje" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 id="modalCheckoutTitulo" class="modal-title" th:text="#{admin.notice}">Aviso</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="modalCheckoutTexto" class="mb-0"></p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-dark" type="button" data-bs-dismiss="modal" th:text="#{admin.understood}">Entendido</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalPagoSimulado" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content payment-sim-modal">
+                <div class="modal-header">
+                    <h5 id="modalPagoTitulo" class="modal-title" th:text="#{checkout.securePayment}">Pago seguro</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div id="modalPagoBody" class="modal-body"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script th:src="@{/js/accessibility.js}" src="/js/accessibility.js"></script>
+    <script th:inline="javascript">
+        window.checkoutI18n = {
+            product: /*[[#{admin.product}]]*/ "Producto",
+            size: /*[[#{checkout.size}]]*/ "Talla",
+            free: /*[[#{checkout.free}]]*/ "Gratis",
+            loadErrorTitle: /*[[#{checkout.loadErrorTitle}]]*/ "No se pudo cargar",
+            loadErrorText: /*[[#{checkout.loadErrorText}]]*/ "No fue posible cargar tu carrito.",
+            emptyCartTitle: /*[[#{checkout.emptyCartTitle}]]*/ "Carrito vacio",
+            emptyCartText: /*[[#{checkout.emptyCartText}]]*/ "Agrega productos antes de pagar.",
+            missingAddressTitle: /*[[#{checkout.missingAddressTitle}]]*/ "Falta la direccion",
+            missingAddressText: /*[[#{checkout.missingAddressText}]]*/ "Escribe una direccion para buscarla en el mapa.",
+            searchingAddress: /*[[#{checkout.searchingAddress}]]*/ "Buscando direccion...",
+            addressNotFound: /*[[#{checkout.addressNotFound}]]*/ "No encontramos esa direccion exacta, pero dejamos guardado el texto que escribiste. Puedes mover el marcador para ajustar el punto.",
+            addressSavedTitle: /*[[#{checkout.addressSavedTitle}]]*/ "Direccion guardada",
+            addressSavedText: /*[[#{checkout.addressSavedText}]]*/ "No fue posible consultar OpenStreetMap, pero dejamos guardada la direccion escrita.",
+            locationUnavailableTitle: /*[[#{checkout.locationUnavailableTitle}]]*/ "Ubicacion no disponible",
+            locationUnavailableText: /*[[#{checkout.locationUnavailableText}]]*/ "Tu navegador no permite obtener la ubicacion actual.",
+            gettingLocation: /*[[#{checkout.gettingLocation}]]*/ "Obteniendo ubicacion...",
+            currentLocation: /*[[#{checkout.currentLocation}]]*/ "Ubicacion actual",
+            locationSavedTitle: /*[[#{checkout.locationSavedTitle}]]*/ "Ubicacion guardada",
+            locationSavedText: /*[[#{checkout.locationSavedText}]]*/ "Usaremos tu ubicacion actual como punto de entrega.",
+            locationPermissionTitle: /*[[#{checkout.locationPermissionTitle}]]*/ "Permiso de ubicacion",
+            locationPermissionText: /*[[#{checkout.locationPermissionText}]]*/ "No pudimos obtener tu ubicacion. Revisa el permiso del navegador o escribe la direccion.",
+            useCurrentLocation: /*[[#{checkout.useCurrentLocation}]]*/ "Usar ubicacion actual",
+            selectedPoint: /*[[#{checkout.selectedPoint}]]*/ "Punto seleccionado",
+            paymentCardTitle: /*[[#{checkout.paymentCardTitle}]]*/ "Pago seguro con tarjeta",
+            cardNumber: /*[[#{checkout.cardNumber}]]*/ "Numero de tarjeta",
+            cardName: /*[[#{checkout.cardName}]]*/ "Nombre del titular",
+            authorizePayment: /*[[#{checkout.authorizePayment}]]*/ "Autorizar pago",
+            paymentPseTitle: /*[[#{checkout.paymentPseTitle}]]*/ "Pago con PSE",
+            selectBank: /*[[#{checkout.selectBank}]]*/ "Selecciona tu banco",
+            bankEmail: /*[[#{checkout.bankEmail}]]*/ "Correo registrado en el banco",
+            documentType: /*[[#{checkout.documentType}]]*/ "Tipo de documento",
+            documentNumber: /*[[#{checkout.documentNumber}]]*/ "Numero de documento",
+            phoneNumber: /*[[#{checkout.phoneNumber}]]*/ "Numero de celular",
+            pseBankHelp: /*[[#{checkout.pseBankHelp}]]*/ "Selecciona banco, documento y correo registrado.",
+            pseNequiHelp: /*[[#{checkout.pseNequiHelp}]]*/ "Nequi confirma el pago con tu numero de celular.",
+            naturalPerson: /*[[#{checkout.naturalPerson}]]*/ "Persona natural",
+            legalPerson: /*[[#{checkout.legalPerson}]]*/ "Persona juridica",
+            continuePse: /*[[#{checkout.continuePse}]]*/ "Continuar con PSE",
+            pseError: /*[[#{checkout.pseError}]]*/ "Selecciona banco y escribe un correo valido.",
+            pseNequiError: /*[[#{checkout.pseNequiError}]]*/ "Escribe un numero de celular valido para Nequi.",
+            validatingCard: /*[[#{checkout.validatingCard}]]*/ "Validando tarjeta...",
+            connectingPse: /*[[#{checkout.connectingPse}]]*/ "Conectando con PSE...",
+            simulationText: /*[[#{checkout.simulationText}]]*/ "Simulacion de pasarela segura. No se realiza ningun cobro real.",
+            paymentFailedTitle: /*[[#{checkout.paymentFailedTitle}]]*/ "No se pudo pagar",
+            paymentFailedText: /*[[#{checkout.paymentFailedText}]]*/ "No fue posible generar el pedido. Revisa el stock o intenta de nuevo.",
+            invoice: /*[[#{checkout.invoice}]]*/ "Factura",
+            simulatedPayment: /*[[#{checkout.simulatedPayment}]]*/ "Pago simulado con",
+            delivery: /*[[#{checkout.delivery}]]*/ "Entrega",
+            shipping: /*[[#{checkout.shipping}]]*/ "Envio",
+            paidTotal: /*[[#{checkout.paidTotal}]]*/ "Total pagado"
+        };
+    </script>
+    <script th:src="@{/js/checkout.js}" src="/js/checkout.js"></script>
+</body>
+</html>

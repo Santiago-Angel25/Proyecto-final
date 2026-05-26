@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{sellerRegister.title}">Registro de vendedor</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/i18n.css}" href="/css/i18n.css">
+    <link rel="stylesheet" th:href="@{/css/accessibility.css}" href="/css/accessibility.css">
+</head>
+<body class="bg-light">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow border-0">
+                    <div class="card-body p-4 p-md-5">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div th:replace="~{fragments/language-selector :: languageSelector}"></div>
+                            <div>
+                                <h3 class="mb-2" th:text="#{sellerRegister.heading}">Casi listo, configura tu tienda</h3>
+                                <p class="text-muted mb-0">
+                                    <span th:text="#{buyer.hello}">Hola,</span> <span id="nombreUsuario" class="fw-bold"></span>, <span th:text="#{sellerRegister.help}">completa estos datos para enviar tu solicitud.</span>
+                                </p>
+                            </div>
+                            <a th:href="@{/}" href="/" class="btn btn-outline-secondary btn-sm" th:text="#{common.back}">Volver</a>
+                        </div>
+
+                        <p id="mensajeErrorVendedor" class="text-danger small mb-3"></p>
+
+                        <form id="formVendedor" class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-bold" for="nombreTienda" th:text="#{sellerRegister.storeName}">Nombre de tu marca deportiva</label>
+                                <input type="text" id="nombreTienda" class="form-control" th:placeholder="#{sellerRegister.storeNamePlaceholder}" placeholder="Ej: Neiva Fitness Store" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold" for="categoriaTienda" th:text="#{sellerRegister.specialty}">Especialidad</label>
+                                <select id="categoriaTienda" class="form-select" required>
+                                    <option value="" th:text="#{sellerRegister.selectDiscipline}">Selecciona una disciplina...</option>
+                                    <option value="ropaDeportiva" th:text="#{sellerRegister.sportswear}">Ropa deportiva</option>
+                                    <option value="accesorios" th:text="#{nav.accessories}">Accesorios</option>
+                                    <option value="calzado" th:text="#{nav.shoes}">Calzado</option>
+                                    <option value="fitness" th:text="#{sellerRegister.fitness}">Fitness / Gym</option>
+                                    <option value="multimarca" th:text="#{sellerRegister.multiBrand}">Multimarca</option>
+                                    <option value="futbol" th:text="#{nav.football}">Futbol</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold" for="whatsappTienda" th:text="#{sellerRegister.whatsapp}">WhatsApp de negocio</label>
+                                <input type="number" id="whatsappTienda" class="form-control" th:placeholder="#{sellerRegister.whatsappPlaceholder}" placeholder="310...">
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label fw-bold" for="descTienda" th:text="#{sellerRegister.storeInfo}">Informacion de la tienda</label>
+                                <textarea id="descTienda" class="form-control" rows="4" th:placeholder="#{sellerRegister.storeInfoPlaceholder}" placeholder="Cuentale a tus clientes que te hace especial..."></textarea>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label fw-bold" for="logoTienda" th:text="#{sellerRegister.logo}">Logo de la marca</label>
+                                <input type="file" class="form-control" id="logoTienda" accept="image/*">
+                                <div class="form-text" th:text="#{sellerRegister.logoHelp}">Se recomienda una imagen cuadrada.</div>
+                            </div>
+
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-dark w-100 py-2">
+                                    <span th:text="#{sellerRegister.submit}">Enviar solicitud de vendedor</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/accessibility.js}" src="/js/accessibility.js"></script>
+    <script th:inline="javascript">
+        window.sellerRegisterI18n = {
+            required: /*[[#{sellerRegister.required}]]*/ "Todos los campos son obligatorios.",
+            invalidStore: /*[[#{sellerRegister.invalidStore}]]*/ "El nombre de la tienda es invalido.",
+            invalidDescription: /*[[#{sellerRegister.invalidDescription}]]*/ "La descripcion debe tener entre 10 y 300 caracteres.",
+            invalidWhatsapp: /*[[#{sellerRegister.invalidWhatsapp}]]*/ "El numero de WhatsApp debe tener 10 digitos.",
+            invalidLogo: /*[[#{sellerRegister.invalidLogo}]]*/ "El logo debe ser una imagen valida.",
+            userLoadError: /*[[#{sellerRegister.userLoadError}]]*/ "No fue posible consultar el usuario en el servidor.",
+            loginRequired: /*[[#{sellerRegister.loginRequired}]]*/ "Debes iniciar sesion para enviar tu solicitud de vendedor.",
+            success: /*[[#{sellerRegister.success}]]*/ "Solicitud enviada correctamente. Ahora debe aprobarla el administrador.",
+            sendError: /*[[#{sellerRegister.sendError}]]*/ "No fue posible enviar la solicitud.",
+            connectionError: /*[[#{sellerRegister.connectionError}]]*/ "Error de conexion con el servidor.",
+            validateUserError: /*[[#{sellerRegister.validateUserError}]]*/ "No fue posible validar el usuario con el servidor.",
+            pending: /*[[#{sellerRegister.pending}]]*/ "Tu solicitud ya esta pendiente de aprobacion."
+        };
+    </script>
+    <script th:src="@{/js/vendedor.js}" src="/js/vendedor.js"></script>
+</body>
+</html>

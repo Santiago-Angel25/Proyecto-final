@@ -1,0 +1,328 @@
+﻿<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catalogo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/i18n.css}" href="/css/i18n.css">
+    <link rel="stylesheet" th:href="@{/css/accessibility.css}" href="/css/accessibility.css">
+    <link rel="stylesheet" th:href="@{/css/catalogo.css}" href="/css/catalogo.css">
+</head>
+<body>
+    <nav class="navbar navbar-light bg-light d-flex d-lg-none px-3 catalog-navbar">
+        <div>
+            <button id="abrirMenuMobile" class="icon-link" type="button" aria-label="Abrir menu"><i class="bi bi-list"></i></button>
+            <button class="icon-link js-open-wishlist" type="button" aria-label="Wishlist"><i class="bi bi-heart ms-2"></i></button>
+        </div>
+
+        <div class="fw-bold d-flex align-items-center gap-2">
+            <a th:href="@{/}" href="/">
+                <img th:src="@{/css/assets/lgo.png}" src="/css/assets/lgo.png" alt="Logo" class="logo-mobile">
+            </a>
+            <div th:replace="~{fragments/language-selector :: languageSelector}"></div>
+        </div>
+
+        <div class="d-flex align-items-center">
+            <div id="usuarioSesionMobile" class="d-none align-items-center me-2 small">
+                <span id="nombreSesionMobile" class="fw-bold"></span>
+            </div>
+            <a id="loginLinkMobile" th:href="@{/sesion}" href="/sesion" class="icon-link" aria-label="Iniciar sesion">
+                <i class="bi bi-person"></i>
+            </a>
+            <button id="logoutButtonMobile" type="button" class="btn btn-sm btn-outline-dark d-none ms-2">Salir</button>
+            <button id="abrirFiltrosMobile" class="icon-link me-2" type="button" aria-label="Filtrar"><i class="bi bi-sliders"></i></button>
+            <button type="button" class="cart-link js-open-cart" aria-label="Carrito">
+                <i class="bi bi-bag"></i>
+                <span id="contadorCarritoMobile" class="badge bg-success position-absolute top-0 start-100 translate-middle d-none">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <nav class="navbar navbar-expand-lg navbar-light bg-light d-none d-lg-flex px-3 catalog-navbar">
+        <a class="navbar-brand fw-bold" th:href="@{/}" href="/">
+            <img th:src="@{/css/assets/lgo.png}" src="/css/assets/lgo.png" alt="Logo">
+        </a>
+        <div class="ms-2" th:replace="~{fragments/language-selector :: languageSelector}"></div>
+
+        <ul class="navbar-nav mx-auto">
+            <li class="nav-item dropdown position-static">
+                <a class="nav-link" href="/catalogo?categoria=CALZADO" th:text="#{nav.shoes}">CALZADO</a>
+                <div class="dropdown-menu w-100 border-0 shadow">
+                    <div class="container"><div class="row py-4">
+                        <div class="col-md-3">
+                            <h6 th:text="#{home.menTitle}">Hombre</h6>
+                            <a class="dropdown-item" href="/catalogo?categoria=CALZADO&genero=HOMBRE&actividad=RUNNING"><span th:text="#{nav.running}">Running</span></a>
+                            <a class="dropdown-item" href="/catalogo?categoria=CALZADO&genero=HOMBRE&actividad=BALONCESTO"><span th:text="#{nav.basketball}">Baloncesto</span></a>
+                            <a class="dropdown-item" href="/catalogo?categoria=CALZADO&genero=HOMBRE&actividad=GYM"><span th:text="#{nav.gym}">Gym</span></a>
+                            <a class="dropdown-item" href="/catalogo?categoria=CALZADO&genero=HOMBRE&actividad=FUTBOL"><span th:text="#{nav.football}">Futbol</span></a>
+                            <a class="dropdown-item" href="/catalogo?categoria=CALZADO&genero=HOMBRE&actividad=CASUAL"><span th:text="#{nav.casual}">Casual</span></a>
+                            <a class="dropdown-item" href="/catalogo?categoria=CALZADO&genero=HOMBRE&actividad=SANDALIAS"><span th:text="#{nav.sandals}">Sandalias</span></a>
+                        </div>
+                        <div class="col-md-3">
+                            <h6 th:text="#{home.womenTitle}">Mujer</h6>
+                            <a class="dropdown-item" href="/catalogo?categoria=CALZADO&genero=MUJER&actividad=RUNNING"><span th:text="#{nav.running}">Running</span></a>
+                            <a class="dropdown-item" href="/catalogo?categoria=CALZADO&genero=MUJER&actividad=BALONCESTO"><span th:text="#{nav.basketball}">Baloncesto</span></a>
+                            <a class="dropdown-item" href="/catalogo?categoria=CALZADO&genero=MUJER&actividad=GYM"><span th:text="#{nav.gym}">Gym</span></a>
+                            <a class="dropdown-item" href="/catalogo?categoria=CALZADO&genero=MUJER&actividad=FUTBOL"><span th:text="#{nav.football}">Futbol</span></a>
+                            <a class="dropdown-item" href="/catalogo?categoria=CALZADO&genero=MUJER&actividad=CASUAL"><span th:text="#{nav.casual}">Casual</span></a>
+                            <a class="dropdown-item" href="/catalogo?categoria=CALZADO&genero=MUJER&actividad=SANDALIAS"><span th:text="#{nav.sandals}">Sandalias</span></a>
+                        </div>
+                        <div class="col-md-3">
+                            <h6 th:text="#{home.kidsTitle}">Ninos</h6>
+                            <a class="dropdown-item" href="/catalogo?categoria=CALZADO&genero=NINOS&actividad=RUNNING"><span th:text="#{nav.running}">Running</span></a>
+                            <a class="dropdown-item" href="/catalogo?categoria=CALZADO&genero=NINOS&actividad=BALONCESTO"><span th:text="#{nav.basketball}">Baloncesto</span></a>
+                            <a class="dropdown-item" href="/catalogo?categoria=CALZADO&genero=NINOS&actividad=GYM"><span th:text="#{nav.gym}">Gym</span></a>
+                            <a class="dropdown-item" href="/catalogo?categoria=CALZADO&genero=NINOS&actividad=FUTBOL"><span th:text="#{nav.football}">Futbol</span></a>
+                            <a class="dropdown-item" href="/catalogo?categoria=CALZADO&genero=NINOS&actividad=CASUAL"><span th:text="#{nav.casual}">Casual</span></a>
+                            <a class="dropdown-item" href="/catalogo?categoria=CALZADO&genero=NINOS&actividad=SANDALIAS"><span th:text="#{nav.sandals}">Sandalias</span></a>
+                        </div>
+                        <div class="col-md-3">
+                            <h6 th:text="#{nav.featured}">Destacados</h6>
+                            <a class="dropdown-item text-danger" href="/catalogo?categoria=OUTLET" th:text="#{nav.offers}">Ofertas</a>
+                        </div>
+                    </div></div>
+                </div>
+            </li>
+
+            <li class="nav-item dropdown position-static">
+                <a class="nav-link" href="/catalogo?categoria=MUJER" th:text="#{nav.women}">MUJER</a>
+                <div class="dropdown-menu w-100 border-0 shadow">
+                    <div class="container"><div class="row py-4">
+                        <div class="col-md-3">
+                            <h6>Ropa</h6>
+                            <a class="dropdown-item" href="/catalogo?categoria=MUJER&tipo=CAMISETAS">Camisetas</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=MUJER&tipo=LEGGINGS">Leggings</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=MUJER&tipo=SUDADERAS">Sudaderas</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=MUJER&tipo=SHORTS">Shorts</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=MUJER&tipo=FALDAS">Faldas</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=MUJER&tipo=VESTIDOS">Vestidos</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=MUJER&tipo=TOPS">Tops</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=MUJER&tipo=CAMISETAS_EQUIPOS">Camisetas de equipos</a>
+                        </div>
+                        <div class="col-md-3">
+                            <h6>Calzado</h6>
+                            <a class="dropdown-item" href="/catalogo?categoria=MUJER&tipo=CALZADO&actividad=RUNNING"><span th:text="#{nav.running}">Running</span></a>
+                            <a class="dropdown-item" href="/catalogo?categoria=MUJER&tipo=CALZADO&actividad=BALONCESTO"><span th:text="#{nav.basketball}">Baloncesto</span></a>
+                            <a class="dropdown-item" href="/catalogo?categoria=MUJER&tipo=CALZADO&actividad=GYM"><span th:text="#{nav.gym}">Gym</span></a>
+                            <a class="dropdown-item" href="/catalogo?categoria=MUJER&tipo=CALZADO&actividad=FUTBOL"><span th:text="#{nav.football}">Futbol</span></a>
+                            <a class="dropdown-item" href="/catalogo?categoria=MUJER&tipo=CALZADO&actividad=CASUAL"><span th:text="#{nav.casual}">Casual</span></a>
+                            <a class="dropdown-item" href="/catalogo?categoria=MUJER&tipo=CALZADO&actividad=SANDALIAS"><span th:text="#{nav.sandals}">Sandalias</span></a>
+                        </div>
+                        <div class="col-md-3">
+                            <h6>Accesorios</h6>
+                            <a class="dropdown-item" href="/catalogo?categoria=MUJER&tipo=BOLSOS">Bolsos</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=MUJER&tipo=BOTELLAS">Botellas</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=MUJER&tipo=GUANTES">Guantes</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=MUJER&tipo=MEDIAS">Medias</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=MUJER&tipo=BANDAS_MUNEQUERAS">Bandas y munequeras</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=MUJER&tipo=GORRA">Gorra</a>
+                        </div>
+                        <div class="col-md-3"><h6><a href="/catalogo?categoria=MUJER">Ver todo</a></h6></div>
+                    </div></div>
+                </div>
+            </li>
+
+            <li class="nav-item dropdown position-static">
+                <a class="nav-link" href="/catalogo?categoria=HOMBRE" th:text="#{nav.men}">HOMBRE</a>
+                <div class="dropdown-menu w-100 border-0 shadow">
+                    <div class="container"><div class="row py-4">
+                        <div class="col-md-3">
+                            <h6>Ropa</h6>
+                            <a class="dropdown-item" href="/catalogo?categoria=HOMBRE&tipo=CAMISETAS">Camisetas</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=HOMBRE&tipo=SUDADERAS">Sudaderas</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=HOMBRE&tipo=SHORTS">Shorts</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=HOMBRE&tipo=PANTALONES">Pantalones</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=HOMBRE&tipo=CAMISETAS_EQUIPOS">Camisetas de equipos</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=HOMBRE&tipo=ESQUELETOS">Esqueletos</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=HOMBRE&tipo=LICRAS">Licras</a>
+                        </div>
+                        <div class="col-md-3">
+                            <h6>Calzado</h6>
+                            <a class="dropdown-item" href="/catalogo?categoria=HOMBRE&tipo=CALZADO&actividad=RUNNING"><span th:text="#{nav.running}">Running</span></a>
+                            <a class="dropdown-item" href="/catalogo?categoria=HOMBRE&tipo=CALZADO&actividad=BALONCESTO"><span th:text="#{nav.basketball}">Baloncesto</span></a>
+                            <a class="dropdown-item" href="/catalogo?categoria=HOMBRE&tipo=CALZADO&actividad=GYM"><span th:text="#{nav.gym}">Gym</span></a>
+                            <a class="dropdown-item" href="/catalogo?categoria=HOMBRE&tipo=CALZADO&actividad=FUTBOL"><span th:text="#{nav.football}">Futbol</span></a>
+                            <a class="dropdown-item" href="/catalogo?categoria=HOMBRE&tipo=CALZADO&actividad=CASUAL"><span th:text="#{nav.casual}">Casual</span></a>
+                            <a class="dropdown-item" href="/catalogo?categoria=HOMBRE&tipo=CALZADO&actividad=SANDALIAS"><span th:text="#{nav.sandals}">Sandalias</span></a>
+                        </div>
+                        <div class="col-md-3">
+                            <h6>Accesorios</h6>
+                            <a class="dropdown-item" href="/catalogo?categoria=HOMBRE&tipo=BOLSOS">Bolsos</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=HOMBRE&tipo=BOTELLAS">Botellas</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=HOMBRE&tipo=GUANTES">Guantes</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=HOMBRE&tipo=MEDIAS">Medias</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=HOMBRE&tipo=BANDAS_MUNEQUERAS">Bandas y munequeras</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=HOMBRE&tipo=GORRA">Gorra</a>
+                        </div>
+                        <div class="col-md-3"><h6><a href="/catalogo?categoria=HOMBRE">Ver todo</a></h6></div>
+                    </div></div>
+                </div>
+            </li>
+
+            <li class="nav-item dropdown position-static">
+                <a class="nav-link" href="/catalogo?categoria=NINOS" th:text="#{nav.kids}">NINOS</a>
+                <div class="dropdown-menu w-100 border-0 shadow">
+                    <div class="container"><div class="row py-4">
+                        <div class="col-md-3">
+                            <h6>Ropa</h6>
+                            <a class="dropdown-item" href="/catalogo?categoria=NINOS&tipo=CAMISETAS">Camisetas</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=NINOS&tipo=SUDADERAS">Sudaderas</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=NINOS&tipo=PANTALONES">Pantalones</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=NINOS&tipo=SHORTS">Shorts</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=NINOS&tipo=CONJUNTOS_DEPORTIVOS">Conjuntos deportivos</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=NINOS&tipo=UNIFORMES">Uniformes</a>
+                        </div>
+                        <div class="col-md-3">
+                            <h6>Calzado</h6>
+                            <a class="dropdown-item" href="/catalogo?categoria=NINOS&tipo=TENIS">Tenis</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=NINOS&tipo=ESCOLARES">Escolares</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=NINOS&tipo=DEPORTIVOS">Deportivos</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=NINOS&tipo=FUTBOL">Futbol</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=NINOS&tipo=SANDALIAS">Sandalias</a>
+                        </div>
+                        <div class="col-md-3">
+                            <h6>Accesorios</h6>
+                            <a class="dropdown-item" href="/catalogo?categoria=NINOS&tipo=MOCHILAS">Mochilas</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=NINOS&tipo=GORRAS">Gorras</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=NINOS&tipo=MEDIAS">Medias</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=NINOS&tipo=BOTELLAS">Botellas</a>
+                            <a class="dropdown-item" href="/catalogo?categoria=NINOS&tipo=LONCHERAS">Loncheras</a>
+                        </div>
+                        <div class="col-md-3"><h6><a href="/catalogo?categoria=NINOS">Ver todo</a></h6></div>
+                    </div></div>
+                </div>
+            </li>
+
+            <li class="nav-item dropdown position-static">
+                <a class="nav-link" href="/catalogo?categoria=DEPORTE" th:text="#{nav.sport}">DEPORTE</a>
+                <div class="dropdown-menu w-100 border-0 shadow">
+                    <div class="container"><div class="row py-4">
+                        <div class="col-md-3">
+                            <h6>Futbol</h6>
+                            <a class="dropdown-item" href="/catalogo?categoria=DEPORTE&actividad=FUTBOL&tipo=GUAYOS">Guayos</a>
+                        </div>
+                        <div class="col-md-3">
+                            <h6>Gym</h6>
+                            <a class="dropdown-item" href="/catalogo?categoria=DEPORTE&actividad=GYM&tipo=ROPA_DEPORTIVA">Ropa deportiva</a>
+                        </div>
+                    </div></div>
+                </div>
+            </li>
+
+            <li class="nav-item"><a class="nav-link text-danger" href="/catalogo?categoria=OUTLET" th:text="#{nav.outlet}">OUTLET</a></li>
+        </ul>
+
+        <div class="d-flex align-items-center">
+            <form id="formBuscar" class="d-flex me-2" role="search">
+                <input id="inputBuscar" class="form-control buscador" type="search" placeholder="Buscar">
+            </form>
+            <div id="usuarioSesionDesktop" class="d-none align-items-center me-3">
+                <img id="fotoSesionDesktop" class="session-avatar me-2" src="/css/assets/lgo.png" alt="Perfil">
+                <div class="lh-sm">
+                    <div id="nombreSesionDesktop" class="fw-bold small"></div>
+                    <div id="rolSesionDesktop" class="text-muted small"></div>
+                </div>
+            </div>
+            <a id="loginLinkDesktop" th:href="@{/sesion}" href="/sesion" class="icon-link" aria-label="Iniciar sesion">
+                <i class="bi bi-person"></i>
+            </a>
+            <button id="logoutButtonDesktop" type="button" class="btn btn-sm btn-outline-dark ms-2 d-none">Salir</button>
+            <button type="button" class="icon-link mx-2 js-open-wishlist" aria-label="Wishlist"><i class="bi bi-heart"></i></button>
+            <button type="button" class="cart-link me-3 js-open-cart" aria-label="Carrito">
+                <i class="bi bi-bag"></i>
+                <span id="contadorCarritoDesktop" class="badge bg-success position-absolute top-0 start-100 translate-middle d-none">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <div class="catalog-filter-bar d-none d-lg-flex">
+        <button id="abrirFiltros" class="btn btn-dark catalog-filter-button" type="button">
+            <i class="bi bi-sliders"></i>
+            <span>Filtrar</span>
+        </button>
+    </div>
+
+    <main class="catalog-layout">
+        <aside id="panelFiltros" class="filter-panel">
+            <div class="filter-head">
+                <h1>FILTRAR Y ORDENAR</h1>
+                <button id="borrarFiltros" type="button">Borrar todo</button>
+                <button id="cerrarFiltros" type="button" class="close-button"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <section class="applied">
+                <h2>Filtros aplicados</h2>
+                <div id="chipsFiltros" class="chips"></div>
+            </section>
+            <section class="filter-group">
+                <h2>Ordenar por <i class="bi bi-chevron-up"></i></h2>
+                <label><input type="radio" name="orden" value="precio_asc"> Precio (de menor a mayor)</label>
+                <label><input type="radio" name="orden" value="novedades"> Novedades</label>
+                <label><input type="radio" name="orden" value="vendidos"> Los mas vendidos</label>
+                <label><input type="radio" name="orden" value="precio_desc"> Precio (de mayor a menor)</label>
+            </section>
+            <section class="filter-group">
+                <h2>Categoria <i class="bi bi-chevron-up"></i></h2>
+                <div id="filtroCategorias" class="option-grid"></div>
+            </section>
+            <section class="filter-group price-filter">
+                <h2>Precio <i class="bi bi-chevron-up"></i></h2>
+                <div class="price-readout">
+                    <span>$1.000</span>
+                    <strong id="precioFiltroTexto">$1.000.000</strong>
+                </div>
+                <input id="filtroPrecioMax" type="range" min="1000" max="1000000" step="1000" value="1000000">
+            </section>
+            <section class="filter-group">
+                <h2>Genero <i class="bi bi-chevron-up"></i></h2>
+                <div id="filtroGeneros" class="option-grid"></div>
+            </section>
+            <section class="filter-group">
+                <h2>Tipo de producto <i class="bi bi-chevron-up"></i></h2>
+                <div id="filtroTipos" class="option-list"></div>
+            </section>
+            <section class="filter-group">
+                <h2>Deporte / uso <i class="bi bi-chevron-up"></i></h2>
+                <div id="filtroActividades" class="option-list"></div>
+            </section>
+            <section class="filter-group">
+                <h2>Talla <i class="bi bi-chevron-up"></i></h2>
+                <div id="filtroTallas" class="size-grid"></div>
+            </section>
+            <div class="filter-foot">
+                <span id="contadorProductos">0 articulos encontrados</span>
+                <button id="mostrarArticulos" class="btn btn-dark w-100">Mostrar articulos -></button>
+            </div>
+        </aside>
+
+        <section class="products-area">
+            <div class="catalog-title">
+                <div>
+                    <h1 id="tituloCatalogo">Catalogo</h1>
+                    <p id="subtituloCatalogo">Productos disponibles segun tus filtros.</p>
+                </div>
+            </div>
+            <div id="gridCatalogo" class="products-grid"></div>
+        </section>
+    </main>
+
+    <div id="shopOverlay" class="shop-overlay" hidden></div>
+    <aside id="shopDrawer" class="shop-drawer" aria-hidden="true">
+        <div class="shop-drawer-head">
+            <h2 id="shopDrawerTitle">Carrito</h2>
+            <button id="cerrarShopDrawer" type="button" class="drawer-close" aria-label="Cerrar"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div id="shopDrawerBody" class="shop-drawer-body"></div>
+    </aside>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/accessibility.js}" src="/js/accessibility.js"></script>
+    <script th:src="@{/js/menu.js}" src="/js/menu.js"></script>
+    <script th:src="@{/js/catalogo.js}" src="/js/catalogo.js"></script>
+</body>
+</html>
+
+
+
+

@@ -1,0 +1,124 @@
+.accessibility-widget {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 5000;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.accessibility-toggle {
+    min-width: 68px;
+    height: 52px;
+    border: 0;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #7c3aed, #5b21b6);
+    color: #ffffff;
+    box-shadow: 0 12px 28px rgba(30, 41, 59, 0.28);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.accessibility-toggle:hover {
+    background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+}
+
+.accessibility-toggle:focus-visible,
+.accessibility-menu button:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 3px;
+}
+
+.accessibility-icon {
+    width: 26px;
+    height: 26px;
+    display: inline-flex;
+}
+
+.accessibility-icon svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.accessibility-arrow {
+    font-size: 14px;
+}
+
+.accessibility-menu {
+    position: absolute;
+    right: 0;
+    bottom: 60px;
+    width: 230px;
+    padding: 8px;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #111827;
+    box-shadow: 0 18px 45px rgba(15, 23, 42, 0.28);
+    border: 1px solid #e5e7eb;
+}
+
+.accessibility-menu[hidden] {
+    display: none;
+}
+
+.accessibility-menu button {
+    width: 100%;
+    min-height: 40px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #111827;
+    text-align: left;
+    font-weight: 700;
+    padding: 8px 10px;
+}
+
+.accessibility-menu button:hover,
+.accessibility-menu button.active {
+    background: #111827;
+    color: #ffffff;
+}
+
+html[data-color-mode="deuteranopia"] body > *:not(.accessibility-widget) {
+    filter: saturate(0.72) contrast(1.18) hue-rotate(18deg);
+}
+
+html[data-color-mode="protanopia"] body > *:not(.accessibility-widget) {
+    filter: saturate(0.76) contrast(1.18) sepia(0.16);
+}
+
+html[data-color-mode="tritanopia"] body > *:not(.accessibility-widget) {
+    filter: saturate(0.76) contrast(1.18) hue-rotate(-34deg);
+}
+
+html[data-color-mode="contrast"] body {
+    background: #ffffff !important;
+    color: #000000 !important;
+}
+
+html[data-color-mode="contrast"] body > *:not(.accessibility-widget) {
+    filter: contrast(1.28) saturate(0.9);
+}
+
+html[data-color-mode="contrast"] a,
+html[data-color-mode="contrast"] button,
+html[data-color-mode="contrast"] input,
+html[data-color-mode="contrast"] select,
+html[data-color-mode="contrast"] textarea {
+    outline-color: #000000;
+}
+
+@media (max-width: 640px) {
+    .accessibility-widget {
+        right: 12px;
+        bottom: 12px;
+    }
+
+    .accessibility-menu {
+        width: min(230px, calc(100vw - 24px));
+    }
+}

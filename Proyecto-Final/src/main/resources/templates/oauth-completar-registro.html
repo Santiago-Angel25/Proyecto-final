@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{auth.completeTitle}">Completar registro</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/i18n.css}" href="/css/i18n.css">
+    <link rel="stylesheet" th:href="@{/css/accessibility.css}" href="/css/accessibility.css">
+    <link rel="stylesheet" th:href="@{/css/estiloSecion.css}" href="/css/estiloSecion.css">
+</head>
+<body>
+<div class="container-box">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <img th:src="@{/css/assets/lgo.png}" src="/css/assets/lgo.png" alt="Logo" style="width:64px;height:64px;object-fit:contain;">
+        <div th:replace="~{fragments/language-selector :: languageSelector}"></div>
+    </div>
+
+    <h3 class="text-center fw-bold mb-2" th:text="#{auth.completeTitle}">Completar registro</h3>
+    <p class="text-muted text-center mb-4" th:text="#{auth.completeHelp}">
+        Google nos dio tu correo y nombre. Completa estos datos para crear tu cuenta.
+    </p>
+
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <form th:action="@{/oauth/completar-registro}" method="post">
+        <div class="mb-3">
+            <label th:text="#{common.name}">Nombre</label>
+            <input type="text" name="nombre" class="form-control" th:value="${nombre}" required pattern="^[\p{L} ]{2,80}$">
+        </div>
+
+        <div class="mb-3">
+            <label th:text="#{auth.lastname}">Apellido</label>
+            <input type="text" name="apellido" class="form-control" th:value="${apellido}" required pattern="^[\p{L} ]{2,80}$">
+        </div>
+
+        <div class="mb-3">
+            <label th:text="#{auth.email}">Correo</label>
+            <input type="email" class="form-control" th:value="${correo}" readonly>
+        </div>
+
+        <div class="mb-3">
+            <label th:text="#{auth.birthdate}">Fecha nacimiento</label>
+            <input type="date" name="fechaNacimiento" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label th:text="#{auth.documentType}">Tipo documento</label>
+            <select name="tipoDocumento" class="form-control" required>
+                <option value="" th:text="#{auth.selectDocumentType}">Selecciona un tipo</option>
+                <option value="CEDULA" th:text="#{auth.documentCedula}">Cedula</option>
+                <option value="PASAPORTE" th:text="#{auth.documentPassport}">Pasaporte</option>
+                <option value="EXTRANJERO" th:text="#{auth.documentForeigner}">Extranjero</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label th:text="#{auth.documentNumber}">Numero documento</label>
+            <input type="text" name="numeroDocumento" class="form-control" required pattern="^[0-9]{6,15}$">
+        </div>
+
+        <div class="mb-3">
+            <label th:text="#{auth.phone}">Telefono</label>
+            <input type="text" name="telefono" class="form-control" required pattern="^[0-9]{10}$">
+        </div>
+
+        <button type="submit" class="btn btn-dark w-100" th:text="#{auth.completeButton}">Crear cuenta con Google</button>
+    </form>
+</div>
+    <script th:src="@{/js/accessibility.js}" src="/js/accessibility.js"></script>
+</body>
+</html>

@@ -1,0 +1,316 @@
+﻿<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor de inicio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/i18n.css}" href="/css/i18n.css">
+    <link rel="stylesheet" th:href="@{/css/accessibility.css}" href="/css/accessibility.css">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}" href="/css/estilo.css">
+    <link rel="stylesheet" th:href="@{/css/admin-editor.css}" href="/css/admin-editor.css">
+</head>
+<body>
+    <nav class="navbar navbar-light bg-light px-3 py-3 editor-nav">
+        <a class="navbar-brand fw-bold d-flex align-items-center" th:href="@{/admin/inicio-editor}" href="/admin/inicio-editor">
+            <img th:src="@{/css/assets/lgo.png}" src="/css/assets/lgo.png" alt="Logo">
+            <div class="ms-2" th:replace="~{fragments/language-selector :: languageSelector}"></div>
+            <span class="ms-3 text-muted small">Tu tienda online de ropa, calzado y accesorios deportivos.</span>
+        </a>
+
+        <div class="d-flex align-items-center gap-2 ms-auto">
+            <div class="lh-sm">
+                <div class="fw-bold small">Administrador Principal</div>
+                <div class="text-muted small">ADMIN</div>
+            </div>
+            <a th:href="@{/panel-admin}" href="/panel-admin" class="btn btn-dark btn-sm">Panel</a>
+            <form th:action="@{/logout}" action="/logout" method="post" class="m-0">
+                <button type="submit" class="btn btn-outline-dark btn-sm">Salir</button>
+            </form>
+        </div>
+    </nav>
+
+    <div id="carouselHero" class="carousel slide" data-bs-interval="false">
+        <div id="carouselHeroInner" class="carousel-inner" th:attr="data-server-rendered=${bannersInicio != null && !#lists.isEmpty(bannersInicio)}">
+            <div th:if="${bannersInicio == null || #lists.isEmpty(bannersInicio)}" class="carousel-item active">
+                <div class="editor-empty-banner">
+                    <div>
+                        <h1>Sin banners activos</h1>
+                        <p>Agrega o activa un banner desde el panel administrativo.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div th:each="banner, stat : ${bannersInicio}"
+                 class="carousel-item"
+                 th:classappend="${stat.index == 0} ? ' active'">
+                <div class="hero-slide editor-banner-slide"
+                     th:style="|background-image: url('${banner.imagenUrl}');|">
+                    <div class="hero-content">
+                        <h1 th:text="${banner.titulo}">Banner</h1>
+                        <button type="button"
+                                class="btn btn-light editor-disabled-action"
+                                th:text="${banner.textoBoton != null && !#strings.isEmpty(banner.textoBoton)} ? ${banner.textoBoton} : 'Comprar ahora'">
+                            Comprar ahora
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div th:remove="all" class="carousel-item active editable-zone" data-image-key="hero_1">
+                <div class="hero-slide editable-home-image" th:data-image-key="hero_1" th:style="${homeImages != null && homeImages['hero_1'] != null} ? |background-image: url('${homeImages['hero_1']}');| : |background-image: url('/img/zapato1.jpg');|" style="background-image: url('/img/zapato1.jpg');">
+                    <div class="hero-content">
+                        <h1>Los Cloudrunner 3</h1>
+                        <a href="/catalogo?categoria=CALZADO" class="btn btn-light" onclick="event.stopPropagation();">Comprar ahora →</a>
+                    </div>
+                </div>
+            </div>
+
+            <div th:remove="all" class="carousel-item editable-zone" data-image-key="hero_2">
+                <div class="hero-slide editable-home-image" th:data-image-key="hero_2" th:style="${homeImages != null && homeImages['hero_2'] != null} ? |background-image: url('${homeImages['hero_2']}');| : |background-image: url('/img/zapato2.jpg');|" style="background-image: url('/img/zapato2.jpg');">
+                    <div class="hero-content">
+                        <h1>Nueva colección</h1>
+                        <a href="/catalogo" class="btn btn-light" onclick="event.stopPropagation();">Ver más →</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button class="carousel-control-prev" type="button" data-bs-target="#carouselHero" data-bs-slide="prev" th:classappend="${bannersInicio == null || #lists.size(bannersInicio) < 2} ? ' d-none'">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+
+        <button class="carousel-control-next" type="button" data-bs-target="#carouselHero" data-bs-slide="next" th:classappend="${bannersInicio == null || #lists.size(bannersInicio) < 2} ? ' d-none'">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+        <a class="edit-button banner-edit-button" th:href="@{/panel-admin(section='banners')}" href="/panel-admin?section=banners" title="Editar banners">
+            <i class="bi bi-pencil-square"></i>
+        </a>
+    </div>
+
+    <main>
+        <section class="container my-5">
+            <div class="section-heading">
+                <h2>Productos nuevos</h2>
+                <button type="button" class="btn btn-outline-dark editor-disabled-action" disabled>Ver catalogo</button>
+            </div>
+            <div id="editorProductosNuevos" class="row g-4">
+                <div th:if="${productosInicio == null || #lists.isEmpty(productosInicio)}" class="col-12 text-muted">
+                    Todavia no hay productos publicados.
+                </div>
+                <div th:each="producto : ${productosInicio}" class="col-6 col-md-4 col-lg-3">
+                    <div class="card product-card h-100">
+                        <img th:src="${producto.imagenUrl != null && !#strings.isEmpty(producto.imagenUrl)} ? ${producto.imagenUrl} : 'https://via.placeholder.com/600x400?text=Producto'"
+                             src="https://via.placeholder.com/600x400?text=Producto"
+                             class="card-img-top"
+                             th:alt="${producto.nombreProducto}"
+                             alt="Producto">
+                        <div class="card-body">
+                            <h6 class="card-title" th:text="${producto.nombreProducto}">Producto</h6>
+                            <p class="text-muted mb-1" th:text="${producto.categoria != null ? producto.categoria.nombreCategoria : 'Sin categoria'}">Categoria</p>
+                            <p class="price" th:text="${'$ ' + #numbers.formatDecimal(producto.precio, 0, 'POINT', 0, 'COMMA')}">$ 0</p>
+                            <button class="btn btn-dark w-100 editor-disabled-action" type="button" disabled>Ver</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="container my-5">
+            <div class="row align-items-center">
+                <div class="col-lg-6 text-center mb-4">
+                    <h2 class="fw-bold">Hombre</h2>
+                    <p class="text-muted">Explora nuestras colecciones de ropa y accesorios deportivos.</p>
+                    <button class="btn btn-outline-dark px-4 editor-disabled-action" type="button" disabled>Ver todo</button>
+                    <div class="row mt-4">
+                        <div class="col-4 categoria-card editable-zone" data-image-key="hombre_tenis">
+                            <button class="edit-button small" type="button" data-edit-key="hombre_tenis"><i class="bi bi-pencil-square"></i></button>
+                            <img src="/img/tenis.jpg" class="img-fluid" alt="">
+                        </div>
+                        <div class="col-4 categoria-card editable-zone" data-image-key="hombre_ropa">
+                            <button class="edit-button small" type="button" data-edit-key="hombre_ropa"><i class="bi bi-pencil-square"></i></button>
+                            <img src="/img/ropa.jpg" class="img-fluid" alt="">
+                        </div>
+                        <div class="col-4 categoria-card editable-zone" data-image-key="hombre_accesorios">
+                            <button class="edit-button small" type="button" data-edit-key="hombre_accesorios"><i class="bi bi-pencil-square"></i></button>
+                            <img src="/img/accesorios.jpg" class="img-fluid" alt="">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6 editable-zone" data-image-key="hombre_principal">
+                    <button class="edit-button" type="button" data-edit-key="hombre_principal"><i class="bi bi-pencil-square"></i></button>
+                    <img src="/img/hombre.jpg" class="img-fluid img-big" alt="">
+                </div>
+            </div>
+        </section>
+
+        <section class="container my-5">
+            <div class="row align-items-center flex-lg-row-reverse">
+                <div class="col-lg-6 text-center mb-4">
+                    <h2 class="fw-bold">Mujer</h2>
+                    <p class="text-muted">Colecciones diseñadas para rendimiento y estilo.</p>
+                    <button class="btn btn-outline-dark px-4 editor-disabled-action" type="button" disabled>Ver todo</button>
+                    <div class="row mt-4">
+                        <div class="col-4 categoria-card editable-zone" data-image-key="mujer_tenis">
+                            <button class="edit-button small" type="button" data-edit-key="mujer_tenis"><i class="bi bi-pencil-square"></i></button>
+                            <img src="/img/tenis-mujer.jpg" class="img-fluid" alt="">
+                        </div>
+                        <div class="col-4 categoria-card editable-zone" data-image-key="mujer_ropa">
+                            <button class="edit-button small" type="button" data-edit-key="mujer_ropa"><i class="bi bi-pencil-square"></i></button>
+                            <img src="/img/ropa-mujer.jpg" class="img-fluid" alt="">
+                        </div>
+                        <div class="col-4 categoria-card editable-zone" data-image-key="mujer_accesorios">
+                            <button class="edit-button small" type="button" data-edit-key="mujer_accesorios"><i class="bi bi-pencil-square"></i></button>
+                            <img src="/img/accesorios-mujer.jpg" class="img-fluid" alt="">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6 editable-zone" data-image-key="mujer_principal">
+                    <button class="edit-button" type="button" data-edit-key="mujer_principal"><i class="bi bi-pencil-square"></i></button>
+                    <img src="/img/mujer.jpg" class="img-fluid img-big" alt="">
+                </div>
+            </div>
+        </section>
+
+        <section class="container my-5">
+            <div class="row align-items-center">
+                <div class="col-lg-6 text-center mb-4">
+                    <h2 class="fw-bold">Niños</h2>
+                    <p class="text-muted">Ropa y calzado deportivo para los más pequeños.</p>
+                    <button class="btn btn-outline-dark px-4 editor-disabled-action" type="button" disabled>Ver todo</button>
+                    <div class="row mt-4">
+                        <div class="col-4 categoria-card editable-zone" data-image-key="ninos_tenis">
+                            <button class="edit-button small" type="button" data-edit-key="ninos_tenis"><i class="bi bi-pencil-square"></i></button>
+                            <img src="/img/tenis-ninos.jpg" class="img-fluid" alt="">
+                        </div>
+                        <div class="col-4 categoria-card editable-zone" data-image-key="ninos_ropa">
+                            <button class="edit-button small" type="button" data-edit-key="ninos_ropa"><i class="bi bi-pencil-square"></i></button>
+                            <img src="/img/ropa-ninos.jpg" class="img-fluid" alt="">
+                        </div>
+                        <div class="col-4 categoria-card editable-zone" data-image-key="ninos_accesorios">
+                            <button class="edit-button small" type="button" data-edit-key="ninos_accesorios"><i class="bi bi-pencil-square"></i></button>
+                            <img src="/img/accesorios-ninos.jpg" class="img-fluid" alt="">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6 editable-zone" data-image-key="ninos_principal">
+                    <button class="edit-button" type="button" data-edit-key="ninos_principal"><i class="bi bi-pencil-square"></i></button>
+                    <img src="/img/ninos.jpg" class="img-fluid img-big" alt="">
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer mt-5">
+        <div class="container position-relative">
+            <a th:href="@{/panel-admin(section='footer')}" href="/panel-admin?section=footer" class="btn btn-warning position-absolute top-0 end-0 mt-3">
+                <i class="bi bi-pencil-square"></i> Editar Footer
+            </a>
+            <div class="row">
+                <div class="col-md-3 mb-4">
+                    <img th:src="@{/css/assets/lgo.png}" src="/css/assets/lgo.png" alt="Logo" class="footer-logo mb-3">
+                    <p class="text-white" th:text="${siteFooter?.descripcion}">
+                        Tu tienda online de ropa, calzado y accesorios deportivos.
+                    </p>
+                </div>
+
+                <div class="col-md-2 mb-4">
+                    <h6 class="fw-bold" th:text="${siteFooter?.hombreTitulo}">Hombre</h6>
+                    <ul class="list-unstyled">
+                        <li th:each="link : ${siteFooter != null ? #strings.arraySplit(siteFooter.hombreLinks, '|') : {'Ropa', 'Calzado', 'Accesorios'}}">
+                            <a th:href="@{/catalogo(categoria='HOMBRE', tipo=${#strings.toUpperCase(link)})}" th:text="${link}" href="#" class="text-white text-decoration-none">Ropa</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="col-md-2 mb-4">
+                    <h6 class="fw-bold" th:text="${siteFooter?.mujerTitulo}">Mujer</h6>
+                    <ul class="list-unstyled">
+                        <li th:each="link : ${siteFooter != null ? #strings.arraySplit(siteFooter.mujerLinks, '|') : {'Ropa', 'Calzado', 'Accesorios'}}">
+                            <a th:href="@{/catalogo(categoria='MUJER', tipo=${#strings.toUpperCase(link)})}" th:text="${link}" href="#" class="text-white text-decoration-none">Ropa</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="col-md-2 mb-4">
+                    <h6 class="fw-bold" th:text="${siteFooter?.ninosTitulo}">Niños</h6>
+                    <ul class="list-unstyled">
+                        <li th:each="link : ${siteFooter != null ? #strings.arraySplit(siteFooter.ninosLinks, '|') : {'Ropa', 'Calzado', 'Accesorios'}}">
+                            <a th:href="@{/catalogo(categoria='NINOS', tipo=${#strings.toUpperCase(link)})}" th:text="${link}" href="#" class="text-white text-decoration-none">Ropa</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="col-md-3 mb-4">
+                    <h6 class="fw-bold" th:text="${siteFooter?.ayudaTitulo}">Ayuda</h6>
+                    <ul class="list-unstyled">
+                        <li th:each="link : ${siteFooter != null ? #strings.arraySplit(siteFooter.ayudaLinks, '|') : {'Contactanos', 'Envios', 'Devoluciones'}}">
+                            <a href="javascript:void(0)" th:text="${link}" class="text-white text-decoration-none">Contactanos</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <hr class="border-secondary">
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <small>&copy; 2024 Tienda Deportiva. Todos los derechos reservados.</small>
+                </div>
+                <div class="col-md-6 text-md-end mb-3">
+                    <a href="#" class="text-white text-decoration-none small me-3">Términos y condiciones</a>
+                    <a href="#" class="text-white text-decoration-none small">Política de privacidad</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <div class="modal fade" id="modalEditarImagen" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form id="formEditarImagen" class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Editar imagen</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="editImageKey">
+                    <label class="form-label" for="editImageFile">Archivo de imagen</label>
+                    <input id="editImageFile" class="form-control" type="file" accept="image/*">
+                    <div class="form-text">Puedes escoger una foto del equipo o pegar una URL.</div>
+                    <label class="form-label mt-3" for="editImageUrl">URL de imagen</label>
+                    <input id="editImageUrl" class="form-control" placeholder="https://... o /uploads/imagen.jpg">
+                    <label class="form-label mt-3" for="editImageTitle">Título opcional</label>
+                    <input id="editImageTitle" class="form-control" placeholder="Título">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-dark">Guardar cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalMensajeEditor" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 id="modalMensajeEditorTitulo" class="modal-title">Aviso</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="modalMensajeEditorTexto" class="mb-0"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">Entendido</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/accessibility.js}" src="/js/accessibility.js"></script>
+    <script th:src="@{/js/admin-editor.js}" src="/js/admin-editor.js"></script>
+</body>
+</html>
+

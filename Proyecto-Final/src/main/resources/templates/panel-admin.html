@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{admin.panelTitle}">Panel administrador</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/i18n.css}" href="/css/i18n.css">
+    <link rel="stylesheet" th:href="@{/css/accessibility.css}" href="/css/accessibility.css">
+    <link rel="stylesheet" th:href="@{/css/panel-admin.css}" href="/css/panel-admin.css">
+</head>
+<body>
+    <aside class="admin-sidebar">
+        <a class="admin-brand" th:href="@{/}" href="/">
+            <img th:src="@{/css/assets/lgo.png}" src="/css/assets/lgo.png" alt="Logo">
+        </a>
+        <div class="px-3 pb-3" th:replace="~{fragments/language-selector :: languageSelector}"></div>
+        <button class="nav-tool active" data-section="resumen" th:title="#{admin.summary}" th:attr="data-title=#{admin.panelTitle},data-subtitle=#{admin.panelSubtitle}" title="Resumen">
+            <i class="bi bi-speedometer2"></i>
+            <span th:text="#{admin.summary}">Resumen</span>
+        </button>
+        <button class="nav-tool" data-section="solicitudes" th:title="#{admin.requests}" th:attr="data-title=#{admin.requests},data-subtitle=#{admin.requestsSubtitle}" title="Solicitudes">
+            <i class="bi bi-person-check"></i>
+            <span th:text="#{admin.requests}">Solicitudes</span>
+        </button>
+        <button class="nav-tool" data-section="usuarios" th:title="#{admin.users}" th:attr="data-title=#{admin.users},data-subtitle=#{admin.usersSubtitle}" title="Usuarios">
+            <i class="bi bi-people"></i>
+            <span th:text="#{admin.users}">Usuarios</span>
+        </button>
+        <button class="nav-tool" data-section="productos" th:title="#{admin.products}" th:attr="data-title=#{admin.products},data-subtitle=#{admin.productsSubtitle}" title="Productos">
+            <i class="bi bi-box-seam"></i>
+            <span th:text="#{admin.products}">Productos</span>
+        </button>
+        <button class="nav-tool" data-section="pedidos" th:title="#{admin.orders}" th:attr="data-title=#{admin.orders},data-subtitle=#{admin.ordersSubtitle}" title="Pedidos">
+            <i class="bi bi-receipt"></i>
+            <span th:text="#{admin.orders}">Pedidos</span>
+        </button>
+        <button class="nav-tool" data-section="devoluciones" title="Devoluciones" data-title="Devoluciones" data-subtitle="Revision y estado de productos devueltos.">
+            <i class="bi bi-arrow-counterclockwise"></i>
+            <span>Devoluciones</span>
+        </button>
+        <button class="nav-tool" data-section="banners" th:title="#{admin.visualHome}" th:attr="data-title=#{admin.visualHome},data-subtitle=#{admin.visualHomeSubtitle}" title="Inicio visual">
+            <i class="bi bi-images"></i>
+            <span th:text="#{admin.visualHome}">Inicio visual</span>
+        </button>
+        <button class="nav-tool" data-section="footer" title="Footer" th:attr="data-title=#{admin.footer},data-subtitle=#{admin.footerSubtitle}">
+            <i class="bi bi-layout-text-window-reverse"></i>
+            <span th:text="#{admin.footer}">Footer</span>
+        </button>
+        <a class="nav-tool" th:href="@{/admin/inicio-editor}" href="/admin/inicio-editor" th:title="#{admin.editHome}" title="Editar inicio">
+            <i class="bi bi-pencil-square"></i>
+            <span th:text="#{admin.editHome}">Editar inicio</span>
+        </a>
+        <form class="sidebar-logout" th:action="@{/logout}" action="/logout" method="post">
+            <button class="nav-tool" type="submit" th:title="#{common.logout}" title="Cerrar sesion">
+                <i class="bi bi-box-arrow-right"></i>
+                <span th:text="#{common.logoutShort}">Salir</span>
+            </button>
+        </form>
+    </aside>
+
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <span></span>
+            <div class="admin-user">
+                <span class="avatar"><i class="bi bi-person-fill"></i></span>
+                <span id="adminNombre">Administrador</span>
+            </div>
+        </header>
+
+        <section class="admin-content">
+            <div class="page-heading">
+                <div>
+                    <h1 id="tituloSeccion" th:text="#{admin.panelTitle}">Panel administrativo</h1>
+                    <p id="subtituloSeccion" th:text="#{admin.panelSubtitle}">Control de usuarios, vendedores, productos y contenido visual.</p>
+                </div>
+                <nav class="breadcrumb-lite">
+                    <i class="bi bi-house-door-fill"></i>
+                    <span th:text="#{common.home}">Home</span>
+                    <span>/</span>
+                    <strong>Admin</strong>
+                </nav>
+            </div>
+
+            <section id="resumen" class="panel-section active">
+                <div class="stats-grid">
+                    <article class="stat-card">
+                        <span th:text="#{admin.users}">Usuarios</span>
+                        <strong id="statUsuarios">0</strong>
+                    </article>
+                    <article class="stat-card">
+                        <span th:text="#{admin.products}">Productos</span>
+                        <strong id="statProductos">0</strong>
+                    </article>
+                    <article class="stat-card">
+                        <span th:text="#{admin.orders}">Pedidos</span>
+                        <strong id="statPedidos">0</strong>
+                    </article>
+                    <article class="stat-card">
+                        <span th:text="#{admin.totalSales}">Total ventas</span>
+                        <strong id="statVentas">$0</strong>
+                    </article>
+                </div>
+
+                <div class="content-card mt-4">
+                    <div class="card-title-row">
+                        <h2 th:text="#{admin.salesBySeller}">Ventas por vendedor</h2>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th th:text="#{admin.sellerId}">ID vendedor</th>
+                                    <th th:text="#{common.name}">Nombre</th>
+                                    <th th:text="#{common.total}">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaVentasVendedor"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="solicitudes" class="panel-section">
+                <div class="content-card">
+                    <div class="card-title-row">
+                        <h2 th:text="#{admin.sellerRequests}">Solicitudes de vendedor</h2>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th th:text="#{admin.store}">Tienda</th>
+                                    <th th:text="#{admin.category}">Categoria</th>
+                                    <th th:text="#{admin.user}">Usuario</th>
+                                    <th th:text="#{common.status}">Estado</th>
+                                    <th th:text="#{common.actions}">Accion</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaSolicitudes"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="usuarios" class="panel-section">
+                <div class="content-card">
+                    <div class="card-title-row">
+                        <h2 th:text="#{admin.registeredUsers}">Usuarios registrados</h2>
+                        <div class="search-box">
+                            <i class="bi bi-search"></i>
+                            <input id="buscarUsuarios" class="form-control form-control-sm" type="search" th:placeholder="#{admin.searchUsers}" placeholder="Buscar nombre o correo">
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th th:text="#{common.name}">Nombre</th>
+                                    <th th:text="#{auth.email}">Correo</th>
+                                    <th th:text="#{auth.phone}">Telefono</th>
+                                    <th th:text="#{admin.role}">Rol</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaUsuarios"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="productos" class="panel-section">
+                <div class="content-card">
+                    <div class="card-title-row">
+                        <h2 th:text="#{admin.productSupervision}">Supervision de productos</h2>
+                        <div class="search-box">
+                            <i class="bi bi-search"></i>
+                            <input id="buscarProductos" class="form-control form-control-sm" type="search" th:placeholder="#{admin.searchProducts}" placeholder="Buscar producto o vendedor">
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th th:text="#{admin.product}">Producto</th>
+                                    <th th:text="#{admin.seller}">Vendedor</th>
+                                    <th th:text="#{seller.price}">Precio</th>
+                                    <th th:text="#{seller.stockTotal}">Stock</th>
+                                    <th th:text="#{common.status}">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaProductos"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="pedidos" class="panel-section">
+                <div class="content-card">
+                    <div class="card-title-row">
+                        <h2 th:text="#{admin.ordersAdmin}">Administracion de pedidos</h2>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <div class="search-box">
+                                <i class="bi bi-search"></i>
+                                <input id="buscarPedidos" class="form-control form-control-sm" type="search" th:placeholder="#{admin.searchOrders}" placeholder="Buscar comprador, pedido o direccion">
+                            </div>
+                            <button class="btn btn-outline-dark btn-sm" type="button" onclick="cargarPedidos()">
+                                <i class="bi bi-arrow-clockwise"></i> <span th:text="#{common.updateData}">Actualizar datos</span>
+                            </button>
+                            <a class="btn btn-dark btn-sm" th:href="@{/api/admin/reportes/pedidos/pdf}" href="/api/admin/reportes/pedidos/pdf">
+                                <i class="bi bi-file-earmark-pdf"></i> <span>Reporte PDF</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th th:text="#{admin.order}">Pedido</th>
+                                    <th th:text="#{admin.buyer}">Comprador</th>
+                                    <th th:text="#{admin.address}">Direccion</th>
+                                    <th th:text="#{common.total}">Total</th>
+                                    <th th:text="#{admin.shippingStatus}">Estado envio</th>
+                                    <th th:text="#{common.actions}">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaPedidos"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="devoluciones" class="panel-section">
+                <div class="content-card">
+                    <div class="card-title-row">
+                        <h2>Devoluciones</h2>
+                        <button class="btn btn-outline-dark btn-sm" type="button" onclick="cargarDevolucionesAdmin()">
+                            <i class="bi bi-arrow-clockwise"></i> Actualizar
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Solicitud</th>
+                                    <th>Pedido</th>
+                                    <th>Comprador</th>
+                                    <th>Producto</th>
+                                    <th>Vendedor</th>
+                                    <th>Motivo</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaDevolucionesAdmin"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="banners" class="panel-section">
+                <div class="content-card">
+                    <div class="card-title-row">
+                        <h2 th:text="#{admin.homeImages}">Imagenes del inicio</h2>
+                        <div class="search-box">
+                            <i class="bi bi-search"></i>
+                            <input id="buscarBanners" class="form-control form-control-sm" type="search" th:placeholder="#{admin.searchTitleLink}" placeholder="Buscar titulo o enlace">
+                        </div>
+                    </div>
+                    <div id="adminCarouselPreview" class="carousel slide admin-carousel-preview" data-bs-interval="false">
+                        <div id="adminCarouselInner" class="carousel-inner"></div>
+                        <button class="carousel-control-prev" type="button" data-bs-target="#adminCarouselPreview" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon"></span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#adminCarouselPreview" data-bs-slide="next">
+                            <span class="carousel-control-next-icon"></span>
+                        </button>
+                    </div>
+                    <form id="formBanner" class="banner-form">
+                        <input type="hidden" id="bannerId">
+                        <input class="form-control" id="bannerTitulo" th:placeholder="#{admin.title}" placeholder="Titulo">
+                        <input class="form-control" id="bannerArchivo" type="file" accept="image/*">
+                        <input class="form-control" id="bannerImagen" th:placeholder="#{seller.imageUrl}" placeholder="URL de imagen">
+                        <input class="form-control" id="bannerEnlace" th:placeholder="#{admin.link}" placeholder="Enlace">
+                        <input class="form-control" id="bannerTextoBoton" th:placeholder="#{admin.buttonText}" placeholder="Texto del boton">
+                        <div class="form-check form-switch banner-active-switch">
+                            <input class="form-check-input" id="bannerActivo" type="checkbox" checked>
+                            <label class="form-check-label" for="bannerActivo" th:text="#{admin.active}">Activo</label>
+                        </div>
+                        <button class="btn btn-success" type="submit">
+                            <i class="bi bi-plus-lg"></i>
+                            <span id="bannerSubmitText" th:text="#{admin.add}">Agregar</span>
+                        </button>
+                        <button id="cancelarEdicionBanner" class="btn btn-outline-secondary d-none" type="button" th:text="#{admin.cancel}">Cancelar</button>
+                    </form>
+                    <div class="table-responsive mt-3">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th th:text="#{admin.title}">Titulo</th>
+                                    <th th:text="#{admin.image}">Imagen</th>
+                                    <th th:text="#{admin.link}">Enlace</th>
+                                    <th th:text="#{admin.button}">Boton</th>
+                                    <th th:text="#{common.status}">Estado</th>
+                                    <th th:text="#{common.actions}">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaBanners"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="footer" class="panel-section">
+                <div class="content-card">
+                    <div class="card-title-row">
+                        <h2 th:text="#{admin.siteFooter}">Footer del sitio</h2>
+                    </div>
+                    <form id="formFooter" class="footer-editor">
+                        <label><span th:text="#{seller.description}">Descripcion</span>
+                            <textarea id="footerDescripcion" class="form-control" rows="3"></textarea>
+                        </label>
+                        <div class="footer-editor-grid">
+                            <label><span th:text="#{admin.menColumn}">Columna hombre</span>
+                                <input id="footerHombreTitulo" class="form-control" th:placeholder="#{admin.title}" placeholder="Titulo">
+                                <input id="footerHombreLinks" class="form-control" th:placeholder="#{admin.linksPipe}" placeholder="Links separados por |">
+                            </label>
+                            <label><span th:text="#{admin.womenColumn}">Columna mujer</span>
+                                <input id="footerMujerTitulo" class="form-control" th:placeholder="#{admin.title}" placeholder="Titulo">
+                                <input id="footerMujerLinks" class="form-control" th:placeholder="#{admin.linksPipe}" placeholder="Links separados por |">
+                            </label>
+                            <label><span th:text="#{admin.kidsColumn}">Columna ninos</span>
+                                <input id="footerNinosTitulo" class="form-control" th:placeholder="#{admin.title}" placeholder="Titulo">
+                                <input id="footerNinosLinks" class="form-control" th:placeholder="#{admin.linksPipe}" placeholder="Links separados por |">
+                            </label>
+                            <label><span th:text="#{admin.helpColumn}">Columna ayuda</span>
+                                <input id="footerAyudaTitulo" class="form-control" th:placeholder="#{admin.title}" placeholder="Titulo">
+                                <input id="footerAyudaLinks" class="form-control" th:placeholder="#{admin.linksPipe}" placeholder="Links separados por |">
+                            </label>
+                        </div>
+                        <label>Copyright
+                            <input id="footerCopyright" class="form-control">
+                        </label>
+                        <label><span th:text="#{admin.extraColumns}">Columnas extra</span>
+                            <textarea id="footerColumnasExtra" class="form-control" rows="4" placeholder="Ej: Marcas: Adidas|Nike|Puma&#10;Soporte: Chat|Garantias|Preguntas"></textarea>
+                        </label>
+                        <button class="btn btn-dark" type="submit"><i class="bi bi-save"></i> <span th:text="#{admin.saveFooter}">Guardar footer</span></button>
+                    </form>
+                    <div class="footer-preview-wrap">
+                        <h3 th:text="#{seller.preview}">Vista previa</h3>
+                        <div id="footerPreview" class="site-footer footer-preview"></div>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+    </main>
+
+    <div class="modal fade" id="modalMensajeAdmin" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 id="modalMensajeAdminTitulo" class="modal-title" th:text="#{admin.notice}">Aviso</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="modalMensajeAdminTexto" class="mb-0"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal" th:text="#{admin.understood}">Entendido</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalDetallePedidoAdmin" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 id="modalDetallePedidoAdminTitulo" class="modal-title" th:text="#{admin.orderData}">Datos del pedido</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div id="modalDetallePedidoAdminBody" class="modal-body"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/accessibility.js}" src="/js/accessibility.js"></script>
+    <script th:src="@{/js/panel-admin.js}" src="/js/panel-admin.js"></script>
+</body>
+</html>

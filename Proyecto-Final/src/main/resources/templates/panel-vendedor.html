@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{seller.panelTitle}">Panel de vendedor</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/i18n.css}" href="/css/i18n.css">
+    <link rel="stylesheet" th:href="@{/css/accessibility.css}" href="/css/accessibility.css">
+    <link rel="stylesheet" th:href="@{/css/panel-vendedor.css}" href="/css/panel-vendedor.css">
+</head>
+<body>
+    <aside class="seller-sidebar">
+        <div class="seller-logo-row">
+            <a class="seller-logo" th:href="@{/}" href="/"><img th:src="@{/css/assets/lgo.png}" src="/css/assets/lgo.png" alt="Logo"></a>
+            <div th:replace="~{fragments/language-selector :: languageSelector}"></div>
+        </div>
+        <button class="seller-nav active" type="button" data-seller-view="ventas"><i class="bi bi-tag"></i><span th:text="#{seller.sales}">Ventas</span></button>
+        <button class="seller-nav" type="button" data-seller-view="productos"><i class="bi bi-box-seam"></i><span th:text="#{seller.products}">Productos</span></button>
+        <button class="seller-nav" type="button" data-seller-view="nuevo"><i class="bi bi-plus-square"></i><span th:text="#{seller.saveProduct}">Guardar producto</span></button>
+        <button class="seller-nav" type="button" data-seller-view="devoluciones"><i class="bi bi-arrow-counterclockwise"></i><span>Devoluciones</span></button>
+        <button class="seller-nav" type="button" data-seller-view="configuracion"><i class="bi bi-gear"></i><span th:text="#{seller.settings}">Configuracion</span></button>
+        <a class="seller-nav" th:href="@{/panel-comprador}" href="/panel-comprador"><i class="bi bi-bag-check"></i><span th:text="#{seller.myPurchases}">Mis compras</span></a>
+        <a class="seller-nav" th:href="@{/}" href="/"><i class="bi bi-house"></i><span th:text="#{common.home}">Inicio</span></a>
+        <form class="seller-logout" th:action="@{/logout}" action="/logout" method="post">
+            <button class="seller-nav" type="submit"><i class="bi bi-box-arrow-right"></i><span th:text="#{common.logout}">Cerrar sesion</span></button>
+        </form>
+    </aside>
+
+    <main class="seller-main">
+        <header class="seller-topbar">
+            <div>
+                <span class="seller-profile" id="sellerProfileName" th:attr="data-hello=#{buyer.hello}">Hola, vendedor</span>
+                <h1>Ventas</h1>
+            </div>
+        </header>
+
+        <section class="seller-content">
+            <section class="seller-summary">
+                <article><span th:text="#{seller.toResolve}">Por resolver</span><strong id="ventasPorResolver">0 pedidos</strong></article>
+                <article><span th:text="#{seller.following}">En seguimiento</span><strong id="ventasSeguimiento">0 pedidos</strong></article>
+                <article><span th:text="#{seller.finished}">Finalizados</span><strong id="ventasFinalizadas">0 pedidos</strong></article>
+            </section>
+
+            <section id="view-ventas" class="seller-view active">
+                <div class="seller-toolbar">
+                    <div class="seller-search"><i class="bi bi-search"></i><input id="buscarPedidosVendedor" type="search" th:placeholder="#{seller.searchOrders}" placeholder="Buscar comprador, pedido o producto"></div>
+                    <button class="btn btn-outline-dark" type="button" onclick="cargarPedidosVendedor()"><i class="bi bi-arrow-clockwise"></i> <span th:text="#{common.updateData}">Actualizar</span></button>
+                    <a class="btn btn-dark" th:href="@{/api/pedidos/vendedor/reporte/pdf}" href="/api/pedidos/vendedor/reporte/pdf"><i class="bi bi-file-earmark-pdf"></i> Reporte PDF</a>
+                </div>
+                <div class="seller-card">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th th:text="#{seller.order}">Pedido</th>
+                                    <th th:text="#{seller.buyer}">Comprador</th>
+                                    <th th:text="#{common.total}">Total</th>
+                                    <th th:text="#{seller.shippingStatus}">Estado envio</th>
+                                    <th th:text="#{common.actions}">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaPedidosVendedor"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-productos" class="seller-view">
+                <div class="seller-toolbar">
+                    <h2>Mis productos</h2>
+                    <button class="btn btn-dark" type="button" data-seller-view="nuevo"><i class="bi bi-plus-lg"></i> Nuevo producto</button>
+                </div>
+                <div id="listaProductos" class="seller-products"></div>
+            </section>
+
+            <section id="view-devoluciones" class="seller-view">
+                <div class="seller-toolbar">
+                    <h2>Devoluciones</h2>
+                    <button class="btn btn-outline-dark" type="button" onclick="cargarDevolucionesVendedor()"><i class="bi bi-arrow-clockwise"></i> Actualizar</button>
+                </div>
+                <div class="seller-card">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Solicitud</th>
+                                    <th>Pedido</th>
+                                    <th>Producto</th>
+                                    <th>Comprador</th>
+                                    <th>Motivo</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaDevolucionesVendedor"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-nuevo" class="seller-view">
+                <form class="seller-card product-form" onsubmit="event.preventDefault(); agregarProducto();">
+                    <div class="form-heading">
+                        <h2 th:text="#{seller.saveProduct}">Guardar producto</h2>
+                        <p th:text="#{seller.publishHelp}">Publica un producto con categoria cerrada para que aparezca mejor en catalogo.</p>
+                    </div>
+                    <input type="text" id="nombreProducto" class="form-control" th:placeholder="#{seller.productName}" placeholder="Nombre del producto">
+                    <div class="form-grid">
+                        <div class="price-slider-field">
+                            <label class="form-label fw-bold" for="precioProducto" th:text="#{seller.price}">Precio</label>
+                            <div class="price-value" id="precioProductoTexto">$ 1.000</div>
+                            <input type="range" id="precioProductoSlider" class="form-range" min="1000" max="2000000" step="1000" value="1000">
+                            <input type="number" id="precioProducto" class="form-control" min="1000" max="2000000" step="1000" th:placeholder="#{seller.minPrice}" placeholder="Precio minimo $1.000">
+                        </div>
+                        <input type="number" id="stockProducto" class="form-control" min="0" th:placeholder="#{seller.stockTotal}" placeholder="Stock total" readonly>
+                    </div>
+                    <div class="form-grid">
+                        <select id="grupoCategoriaProducto" class="form-select">
+                            <option value="" th:text="#{seller.mainCategory}">Categoria principal</option>
+                            <option value="HOMBRE">Hombre</option>
+                            <option value="MUJER">Mujer</option>
+                            <option value="NINOS">Nino</option>
+                            <option value="CALZADO">Calzado</option>
+                            <option value="DEPORTE">Deporte</option>
+                            <option value="OUTLET">Outlet</option>
+                        </select>
+                        <select id="tipoProducto" class="form-select">
+                            <option value="" th:text="#{seller.productType}">Tipo de producto</option>
+                        </select>
+                    </div>
+                    <select id="actividadProducto" class="form-select">
+                        <option value="" th:text="#{seller.activity}">Uso o deporte opcional</option>
+                        <option value="RUNNING">Running</option>
+                        <option value="BALONCESTO">Baloncesto</option>
+                        <option value="GYM">Gym</option>
+                        <option value="FUTBOL">Futbol</option>
+                        <option value="CASUAL">Casual</option>
+                        <option value="SANDALIAS">Sandalias</option>
+                    </select>
+                    <input type="hidden" id="categoriaProducto">
+                    <div id="panelTallasProducto" class="size-stock-panel">
+                        <div class="form-heading compact">
+                            <h3 th:text="#{seller.sizesStock}">Tallas y stock</h3>
+                            <p th:text="#{seller.sizesHelp}">Selecciona cada talla y coloca cuantas unidades tienes.</p>
+                        </div>
+                        <div class="form-grid size-stock-controls">
+                            <select id="tallaProducto" class="form-select">
+                                <option value="">Primero elige categoria y tipo</option>
+                            </select>
+                            <input id="stockTallaProducto" class="form-control" type="number" min="0" placeholder="Stock de esta talla">
+                        </div>
+                        <button id="btnAgregarTalla" class="btn btn-outline-dark" type="button">
+                            <i class="bi bi-plus-lg"></i> <span th:text="#{seller.addSize}">Agregar talla</span>
+                        </button>
+                        <div id="listaTallasProducto" class="size-stock-list"></div>
+                    </div>
+                    <div>
+                        <label class="form-label fw-bold" th:text="#{seller.productImages}">Imagenes del producto</label>
+                        <input type="file" id="archivoImagenProducto" class="form-control" accept="image/*" multiple>
+                        <small class="text-muted" th:text="#{seller.multipleImages}">Puedes seleccionar multiples imagenes</small>
+                    </div>
+                    <div id="vistaPreviewImagenes" class="image-preview-grid"></div>
+                    <input type="url" id="imagenProducto" class="form-control" th:placeholder="#{seller.imageUrl}" placeholder="URL de imagen opcional">
+                    <textarea id="descripcionProducto" class="form-control" rows="4" th:placeholder="#{seller.description}" placeholder="Descripcion"></textarea>
+                    <textarea id="tecnologiaProducto" class="form-control" rows="3" placeholder="Tecnologia, materiales o referencias del producto"></textarea>
+                    <aside class="product-live-preview">
+                        <div class="preview-gallery" id="previewProductoImagenes">
+                            <div class="preview-placeholder" th:text="#{seller.preview}">Vista previa</div>
+                        </div>
+                        <div class="preview-detail">
+                            <small id="previewProductoCategoria">Categoria</small>
+                            <h3 id="previewProductoNombre">Nombre del producto</h3>
+                            <strong id="previewProductoPrecio">$ 0</strong>
+                            <p id="previewProductoDescripcion">Descripcion del producto.</p>
+                            <p id="previewProductoTecnologia" class="preview-tech"></p>
+                            <div id="previewProductoTallas" class="preview-size-grid"></div>
+                        </div>
+                    </aside>
+                    <button class="btn btn-dark w-100" type="submit"><i class="bi bi-save"></i> <span th:text="#{seller.saveProduct}">Guardar producto</span></button>
+                </form>
+            </section>
+
+            <section id="view-configuracion" class="seller-view">
+                <div class="seller-card product-form">
+                    <div class="form-heading">
+                        <h2>Configuracion de tienda</h2>
+                        <p>Actualiza tu informacion y fotos opcionales.</p>
+                    </div>
+                    <div class="form-grid">
+                        <input id="perfilNombre" class="form-control" placeholder="Nombre">
+                        <input id="perfilApellido" class="form-control" placeholder="Apellido">
+                    </div>
+                    <input id="perfilTelefono" class="form-control" placeholder="Telefono">
+                    <input id="perfilFotoArchivo" class="form-control" type="file" accept="image/*">
+                    <input id="perfilFotoUrl" class="form-control" placeholder="URL foto de perfil">
+                    <input id="tiendaFotoArchivo" class="form-control" type="file" accept="image/*">
+                    <input id="tiendaFotoUrl" class="form-control" placeholder="URL foto de tienda">
+                    <button class="btn btn-dark" type="button" onclick="guardarPerfilUsuario()">Guardar informacion</button>
+                    <hr>
+                    <input id="passwordActual" class="form-control" type="password" placeholder="Contrasena actual">
+                    <input id="passwordNueva" class="form-control" type="password" placeholder="Nueva contrasena">
+                    <button class="btn btn-outline-dark" type="button" onclick="cambiarPasswordUsuario()">Cambiar contrasena</button>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <div id="shopOverlay" class="shop-overlay" hidden></div>
+    <aside id="shopDrawer" class="shop-drawer" aria-hidden="true">
+        <div class="shop-drawer-head">
+            <h2 id="shopDrawerTitle">Carrito</h2>
+            <button id="cerrarShopDrawer" type="button" class="drawer-close" aria-label="Cerrar"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div id="shopDrawerBody" class="shop-drawer-body"></div>
+    </aside>
+
+    <div class="modal fade" id="modalPedidoVendedor" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 id="modalPedidoVendedorTitulo" class="modal-title">Datos del pedido</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div id="modalPedidoVendedorBody" class="modal-body"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalConfirmarEliminar" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Estas seguro?</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="textoConfirmarEliminar" class="mb-0">Este producto dejara de aparecer en catalogo.</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancelar</button>
+                    <button id="btnConfirmarEliminar" class="btn btn-danger" type="button">Eliminar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalResenasProducto" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 id="modalResenasTitulo" class="modal-title">Resenas del producto</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div id="modalResenasBody" class="modal-body"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalMensajeVendedor" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 id="modalMensajeVendedorTitulo" class="modal-title">Aviso</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="modalMensajeVendedorTexto" class="mb-0"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">Entendido</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/accessibility.js}" src="/js/accessibility.js"></script>
+    <script th:src="@{/js/shop-nav.js}" src="/js/shop-nav.js"></script>
+    <script th:src="@{/js/panel.js}" src="/js/panel.js"></script>
+</body>
+</html>
