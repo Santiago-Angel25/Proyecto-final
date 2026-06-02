@@ -12,6 +12,9 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
+/**
+ * Representa la valoracion y el comentario publicado por un comprador sobre un producto.
+ */
 @Entity
 @Data
 public class Comentario {

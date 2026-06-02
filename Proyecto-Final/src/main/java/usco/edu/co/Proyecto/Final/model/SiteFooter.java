@@ -5,6 +5,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import lombok.Data;
 
+/**
+ * Representa el contenido editable mostrado en el footer del sitio.
+ */
 @Entity
 @Data
 public class SiteFooter {
@@ -24,5 +27,5 @@ public class SiteFooter {
     private String ayudaLinks = "Contactanos|Envios|Devoluciones|Terminos y condiciones";
     @Column(columnDefinition = "TEXT")
     private String columnasExtra = "";
-    private String copyright = "© 2026 LOGO - Todos los derechos reservados";
+    private String copyright = "Â© 2026 LOGO - Todos los derechos reservados";
 }

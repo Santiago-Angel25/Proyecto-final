@@ -10,6 +10,9 @@ import usco.edu.co.Proyecto.Final.model.Wishlist;
 import usco.edu.co.Proyecto.Final.repository.ProductoRepository;
 import usco.edu.co.Proyecto.Final.repository.WishlistRepository;
 
+/**
+ * Gestiona los productos guardados en la lista de deseos del usuario.
+ */
 @Service
 public class WishlistService {
 
@@ -17,6 +20,9 @@ public class WishlistService {
     private final ProductoRepository productoRepository;
     private final AuthUsuarioService authUsuarioService;
 
+    /**
+     * Inicializa WishlistService con las dependencias necesarias para su funcionamiento.
+     */
     public WishlistService(
             WishlistRepository wishlistRepository,
             ProductoRepository productoRepository,
@@ -27,10 +33,16 @@ public class WishlistService {
         this.authUsuarioService = authUsuarioService;
     }
 
+    /**
+     * Obtiene la lista de deseos del usuario autenticado y lo crea si todavia no existe.
+     */
     public Wishlist ver(Authentication authentication) {
         return obtenerOCrearWishlist(authUsuarioService.obtenerUsuario(authentication));
     }
 
+    /**
+     * Agrega el elemento solicitado a la lista de deseos del usuario autenticado.
+     */
     public Wishlist agregar(Long productoId, Authentication authentication) {
         Usuario usuario = authUsuarioService.obtenerUsuario(authentication);
         Wishlist wishlist = obtenerOCrearWishlist(usuario);
@@ -43,6 +55,9 @@ public class WishlistService {
         return wishlistRepository.save(wishlist);
     }
 
+    /**
+     * Elimina el elemento solicitado de la lista de deseos del usuario autenticado.
+     */
     public Wishlist quitar(Long productoId, Authentication authentication) {
         Wishlist wishlist = ver(authentication);
         wishlist.getProductos().removeIf(producto -> producto.getId().equals(productoId));

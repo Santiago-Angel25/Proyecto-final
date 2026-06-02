@@ -15,6 +15,9 @@ import lombok.ToString;
 
 import java.time.LocalDate;
 
+/**
+ * Representa una cuenta registrada con sus datos personales, credenciales y rol.
+ */
 @Entity
 @Data
 public class Usuario {

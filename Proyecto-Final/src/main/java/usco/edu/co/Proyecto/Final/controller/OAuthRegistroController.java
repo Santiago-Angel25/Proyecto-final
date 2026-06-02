@@ -15,11 +15,15 @@ import usco.edu.co.Proyecto.Final.model.Usuario;
 import usco.edu.co.Proyecto.Final.repository.UsuarioRepository;
 import usco.edu.co.Proyecto.Final.security.GoogleOAuth2SuccessHandler;
 import usco.edu.co.Proyecto.Final.service.UsuarioService;
+import usco.edu.co.Proyecto.Final.service.AuditoriaService;
 
 import java.time.LocalDate;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
+/**
+ * Gestiona el formulario adicional requerido para completar un registro iniciado con Google.
+ */
 @Controller
 @RequestMapping("/oauth")
 @Hidden
@@ -32,17 +36,26 @@ public class OAuthRegistroController {
     private final UsuarioRepository usuarioRepository;
     private final UsuarioService usuarioService;
     private final PasswordEncoder passwordEncoder;
+    private final AuditoriaService auditoriaService;
 
+    /**
+     * Inicializa OAuthRegistroController con las dependencias necesarias para su funcionamiento.
+     */
     public OAuthRegistroController(
             UsuarioRepository usuarioRepository,
             UsuarioService usuarioService,
-            PasswordEncoder passwordEncoder
+            PasswordEncoder passwordEncoder,
+            AuditoriaService auditoriaService
     ) {
         this.usuarioRepository = usuarioRepository;
         this.usuarioService = usuarioService;
         this.passwordEncoder = passwordEncoder;
+        this.auditoriaService = auditoriaService;
     }
 
+    /**
+     * Muestra el formulario para completar los datos faltantes despues del ingreso con Google.
+     */
     @GetMapping("/completar-registro")
     public String completarRegistro(HttpSession session, Model model) {
         String correo = datoSesion(session, GoogleOAuth2SuccessHandler.OAUTH_EMAIL);
@@ -56,6 +69,9 @@ public class OAuthRegistroController {
         return "oauth-completar-registro";
     }
 
+    /**
+     * Valida y guarda los datos adicionales del usuario registrado mediante Google.
+     */
     @PostMapping("/completar-registro")
     public String guardarRegistro(
             @RequestParam String nombre,
@@ -99,6 +115,7 @@ public class OAuthRegistroController {
         usuario.setFotoPerfilUrl(datoSesion(session, GoogleOAuth2SuccessHandler.OAUTH_FOTO));
 
         usuario = usuarioRepository.save(usuario);
+        auditoriaService.registrar("CREAR", "USUARIO", usuario.getId(), "Registro de usuario mediante Google OAuth", usuario);
         usuarioService.autenticarEnSesion(usuario, request);
         limpiarSesionOAuth(session);
         return "redirect:/";

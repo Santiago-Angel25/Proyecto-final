@@ -11,6 +11,9 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.time.Period;
 
+/**
+ * Agrupa y valida los datos necesarios para registrar una cuenta.
+ */
 public record UsuarioRegistroRequest(
         @NotBlank(message = "El nombre es obligatorio")
         @Pattern(regexp = "^[\\p{L} ]{2,80}$", message = "El nombre solo puede contener letras y espacios")
@@ -41,14 +44,17 @@ public record UsuarioRegistroRequest(
         String correo,
 
         @NotBlank(message = "La contrasena es obligatoria")
-        @Size(min = 8, max = 60, message = "La contraseña debe tener entre 8 y 60 caracteres")
+        @Size(min = 8, max = 60, message = "La contraseÃ±a debe tener entre 8 y 60 caracteres")
         @Pattern(
                 regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&]).+$",
                 message = "La contrasena debe tener mayuscula, minuscula, numero y caracter especial"
         )
         String password
 ) {
-    @AssertTrue(message = "Debes ser mayor de 18 años")
+    /**
+     * Comprueba que la fecha de nacimiento corresponda a una persona mayor de edad.
+     */
+    @AssertTrue(message = "Debes ser mayor de 18 aÃ±os")
     public boolean isMayorDeEdad() {
         return fechaNacimiento != null && Period.between(fechaNacimiento, LocalDate.now()).getYears() >= 18;
     }

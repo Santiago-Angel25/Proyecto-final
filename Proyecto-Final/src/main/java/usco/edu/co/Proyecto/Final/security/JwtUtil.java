@@ -10,6 +10,9 @@ import org.springframework.stereotype.Component;
 import javax.crypto.SecretKey;
 import java.util.Date;
 
+/**
+ * Genera, interpreta y valida los tokens JWT utilizados para autenticar solicitudes.
+ */
 @Component
 public class JwtUtil {
 
@@ -23,6 +26,9 @@ public class JwtUtil {
         return Keys.hmacShaKeyFor(secret.getBytes());
     }
 
+    /**
+     * Genera un token JWT firmado para el usuario autenticado.
+     */
     public String generateToken(String username) {
         return Jwts.builder()
                 .setSubject(username)
@@ -32,6 +38,9 @@ public class JwtUtil {
                 .compact();
     }
 
+    /**
+     * Extrae el correo del usuario almacenado dentro de un token JWT.
+     */
     public String getUsernameFromToken(String token) {
         Claims claims = Jwts.parserBuilder()
                 .setSigningKey(getSigningKey())
@@ -41,6 +50,9 @@ public class JwtUtil {
         return claims.getSubject();
     }
 
+    /**
+     * Comprueba que un token JWT sea valido y no haya sido alterado o vencido.
+     */
     public boolean validateToken(String token) {
         try {
             Jwts.parserBuilder()

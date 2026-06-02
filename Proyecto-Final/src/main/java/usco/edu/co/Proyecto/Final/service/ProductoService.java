@@ -17,6 +17,9 @@ import usco.edu.co.Proyecto.Final.repository.UsuarioRepository;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Gestiona el catalogo, el inventario y las publicaciones de los vendedores.
+ */
 @Service
 public class ProductoService {
 
@@ -24,23 +27,35 @@ public class ProductoService {
     private final CategoriaRepository categoriaRepository;
     private final UsuarioRepository usuarioRepository;
     private final DetallePedidoRepository detallePedidoRepository;
+    private final AuditoriaService auditoriaService;
 
+    /**
+     * Inicializa ProductoService con las dependencias necesarias para su funcionamiento.
+     */
     public ProductoService(
             ProductoRepository productoRepository,
             CategoriaRepository categoriaRepository,
             UsuarioRepository usuarioRepository,
-            DetallePedidoRepository detallePedidoRepository
+            DetallePedidoRepository detallePedidoRepository,
+            AuditoriaService auditoriaService
     ) {
         this.productoRepository = productoRepository;
         this.categoriaRepository = categoriaRepository;
         this.usuarioRepository = usuarioRepository;
         this.detallePedidoRepository = detallePedidoRepository;
+        this.auditoriaService = auditoriaService;
     }
 
+    /**
+     * Obtiene los productos activos que pueden mostrarse en el catalogo publico.
+     */
     public List<Producto> listarCatalogo() {
         return productoRepository.findByEstadoTrueOrderByFechaPublicacionDesc();
     }
 
+    /**
+     * Obtiene la informacion publica de un producto activo a partir de su identificador.
+     */
     public Producto consultarPublico(Long id) {
         Producto producto = buscarProducto(id);
         if (!Boolean.TRUE.equals(producto.getEstado())) {
@@ -49,6 +64,9 @@ public class ProductoService {
         return producto;
     }
 
+    /**
+     * Obtiene los productos publicados por el vendedor autenticado.
+     */
     public List<Producto> listarMisProductos(Authentication authentication) {
         Usuario vendedor = obtenerUsuarioAutenticado(authentication);
         return productoRepository.findByVendedorIdOrderByFechaPublicacionDesc(vendedor.getId())
@@ -57,6 +75,9 @@ public class ProductoService {
                 .toList();
     }
 
+    /**
+     * Calcula las estadisticas basicas del vendedor autenticado.
+     */
     public Map<String, Object> misEstadisticas(Authentication authentication) {
         Usuario vendedor = obtenerUsuarioAutenticado(authentication);
         return Map.of(
@@ -65,14 +86,22 @@ public class ProductoService {
         );
     }
 
+    /**
+     * Valida los datos recibidos y crea un nuevo registro relacionado con los productos.
+     */
     public Producto crear(ProductoRequest request, Authentication authentication) {
         Usuario vendedor = obtenerUsuarioAutenticado(authentication);
         Producto producto = new Producto();
         aplicarDatos(producto, request);
         producto.setVendedor(vendedor);
-        return productoRepository.save(producto);
+        Producto guardado = productoRepository.save(producto);
+        auditoriaService.registrar("CREAR", "PRODUCTO", guardado.getId(), "Producto creado: " + guardado.getNombreProducto(), vendedor);
+        return guardado;
     }
 
+    /**
+     * Actualiza la informacion de los productos segun los datos recibidos.
+     */
     public Producto actualizar(Long id, ProductoRequest request, Authentication authentication) {
         Usuario vendedor = obtenerUsuarioAutenticado(authentication);
         Producto producto = buscarProducto(id);
@@ -82,9 +111,14 @@ public class ProductoService {
         }
 
         aplicarDatos(producto, request);
-        return productoRepository.save(producto);
+        Producto guardado = productoRepository.save(producto);
+        auditoriaService.registrar("ACTUALIZAR", "PRODUCTO", guardado.getId(), "Producto actualizado: " + guardado.getNombreProducto(), vendedor);
+        return guardado;
     }
 
+    /**
+     * Desactiva un producto sin eliminar permanentemente su informacion de la base de datos.
+     */
     public void eliminar(Long id, Authentication authentication) {
         Usuario usuario = obtenerUsuarioAutenticado(authentication);
         Producto producto = buscarProducto(id);
@@ -97,6 +131,7 @@ public class ProductoService {
 
         producto.setEstado(false);
         productoRepository.save(producto);
+        auditoriaService.registrar("ELIMINAR_LOGICO", "PRODUCTO", producto.getId(), "Producto desactivado: " + producto.getNombreProducto(), usuario);
     }
 
     private Producto buscarProducto(Long id) {

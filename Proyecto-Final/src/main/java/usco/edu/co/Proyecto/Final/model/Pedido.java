@@ -19,6 +19,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Representa una compra con sus totales, entrega y seguimiento de envio.
+ */
 @Entity
 @Data
 public class Pedido {

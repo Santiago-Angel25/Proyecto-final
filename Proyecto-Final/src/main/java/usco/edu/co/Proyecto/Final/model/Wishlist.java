@@ -14,6 +14,9 @@ import lombok.Data;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+/**
+ * Representa la lista de productos que un usuario desea guardar para consultar despues.
+ */
 @Entity
 @Data
 public class Wishlist {

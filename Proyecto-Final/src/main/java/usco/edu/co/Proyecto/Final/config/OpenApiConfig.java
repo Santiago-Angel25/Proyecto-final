@@ -12,9 +12,15 @@ import org.springframework.context.annotation.Configuration;
 
 import java.util.List;
 
+/**
+ * Configura la documentacion interactiva de la API y su esquema de autenticacion.
+ */
 @Configuration
 public class OpenApiConfig {
 
+    /**
+     * Define la informacion general y el esquema de seguridad mostrados en la documentacion OpenAPI.
+     */
     @Bean
     public OpenAPI ecommerceDeportivoOpenAPI() {
         return new OpenAPI()

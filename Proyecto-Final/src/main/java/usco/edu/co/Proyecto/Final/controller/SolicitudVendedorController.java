@@ -18,6 +18,9 @@ import usco.edu.co.Proyecto.Final.dto.RechazarSolicitudRequest;
 import usco.edu.co.Proyecto.Final.dto.SolicitudVendedorRequest;
 import usco.edu.co.Proyecto.Final.service.SolicitudVendedorService;
 
+/**
+ * Expone las operaciones para crear, aprobar y rechazar solicitudes de vendedor.
+ */
 @RestController
 @RequestMapping("/api/solicitudes-vendedor")
 @Tag(name = "Solicitudes de vendedor", description = "Solicitud, aprobacion y rechazo de vendedores")
@@ -25,10 +28,16 @@ public class SolicitudVendedorController {
 
     private final SolicitudVendedorService solicitudVendedorService;
 
+    /**
+     * Inicializa SolicitudVendedorController con las dependencias necesarias para su funcionamiento.
+     */
     public SolicitudVendedorController(SolicitudVendedorService solicitudVendedorService) {
         this.solicitudVendedorService = solicitudVendedorService;
     }
 
+    /**
+     * Obtiene los registros disponibles de las solicitudes de vendedor.
+     */
     @GetMapping
     @Operation(summary = "Listar solicitudes", description = "Endpoint de administrador")
     @SecurityRequirement(name = "sessionAuth")
@@ -36,6 +45,9 @@ public class SolicitudVendedorController {
         return ResponseEntity.ok(solicitudVendedorService.listar());
     }
 
+    /**
+     * Valida los datos recibidos y crea un nuevo registro relacionado con las solicitudes de vendedor.
+     */
     @PostMapping
     @Operation(summary = "Crear solicitud de vendedor", description = "Registra una solicitud para convertir el usuario autenticado en vendedor.")
     @SecurityRequirement(name = "sessionAuth")
@@ -43,6 +55,9 @@ public class SolicitudVendedorController {
         return ResponseEntity.status(HttpStatus.CREATED).body(solicitudVendedorService.crear(request, authentication));
     }
 
+    /**
+     * Aprueba una solicitud de vendedor y asigna el rol correspondiente al usuario.
+     */
     @PatchMapping("/{id}/aprobar")
     @Operation(summary = "Aprobar solicitud", description = "Cambia el rol del usuario a VENDEDOR")
     @SecurityRequirement(name = "sessionAuth")
@@ -50,6 +65,9 @@ public class SolicitudVendedorController {
         return ResponseEntity.ok(solicitudVendedorService.aprobar(id));
     }
 
+    /**
+     * Rechaza una solicitud de vendedor y guarda la observacion administrativa.
+     */
     @PatchMapping("/{id}/rechazar")
     @Operation(summary = "Rechazar solicitud")
     @SecurityRequirement(name = "sessionAuth")

@@ -19,6 +19,9 @@ import usco.edu.co.Proyecto.Final.service.CarritoService;
 
 import java.util.Map;
 
+/**
+ * Expone las operaciones para consultar y modificar el carrito de compras.
+ */
 @RestController
 @RequestMapping("/api/carrito")
 @Tag(name = "Carrito", description = "Gestion del carrito de compras del usuario autenticado")
@@ -27,22 +30,34 @@ public class CarritoController {
 
     private final CarritoService carritoService;
 
+    /**
+     * Inicializa CarritoController con las dependencias necesarias para su funcionamiento.
+     */
     public CarritoController(CarritoService carritoService) {
         this.carritoService = carritoService;
     }
 
+    /**
+     * Obtiene el carrito de compras del usuario autenticado y lo crea si todavia no existe.
+     */
     @GetMapping
     @Operation(summary = "Ver carrito", description = "Retorna el carrito y sus productos para el usuario autenticado.")
     public ResponseEntity<?> ver(Authentication authentication) {
         return ResponseEntity.ok(carritoService.ver(authentication));
     }
 
+    /**
+     * Agrega el elemento solicitado a el carrito de compras del usuario autenticado.
+     */
     @PostMapping("/items")
     @Operation(summary = "Agregar producto al carrito", description = "Agrega un producto con cantidad y talla opcional.")
     public ResponseEntity<?> agregar(@Valid @RequestBody CarritoItemRequest request, Authentication authentication) {
         return ResponseEntity.ok(carritoService.agregar(request, authentication));
     }
 
+    /**
+     * Actualiza la informacion del carrito de compras segun los datos recibidos.
+     */
     @PutMapping("/items/{productoId}")
     @Operation(summary = "Actualizar cantidad de producto", description = "Cambia la cantidad de un producto del carrito.")
     public ResponseEntity<?> actualizar(
@@ -53,12 +68,18 @@ public class CarritoController {
         return ResponseEntity.ok(carritoService.actualizarCantidad(productoId, request, authentication));
     }
 
+    /**
+     * Elimina el elemento solicitado de el carrito de compras del usuario autenticado.
+     */
     @DeleteMapping("/items/{productoId}")
     @Operation(summary = "Quitar producto del carrito", description = "Elimina un producto especifico del carrito.")
     public ResponseEntity<?> quitar(@PathVariable Long productoId, Authentication authentication) {
         return ResponseEntity.ok(carritoService.quitar(productoId, authentication));
     }
 
+    /**
+     * Elimina todos los productos almacenados en el carrito del usuario autenticado.
+     */
     @DeleteMapping
     @Operation(summary = "Vaciar carrito", description = "Elimina todos los productos del carrito autenticado.")
     public ResponseEntity<?> vaciar(Authentication authentication) {

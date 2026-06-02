@@ -12,6 +12,9 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
+/**
+ * Representa una solicitud de devolucion asociada con un producto comprado.
+ */
 @Entity
 @Data
 public class Devolucion {

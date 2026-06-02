@@ -5,6 +5,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+/**
+ * Agrupa y valida la talla y el inventario disponible de un producto.
+ */
 public record ProductoTallaRequest(
         @NotBlank(message = "La talla es obligatoria")
         @Size(max = 20, message = "La talla no puede superar 20 caracteres")

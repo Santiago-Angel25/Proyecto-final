@@ -10,6 +10,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import lombok.Data;
 
+/**
+ * Representa un producto, su talla y su cantidad dentro del carrito de compras.
+ */
 @Entity
 @Data
 public class CarritoDetalle {

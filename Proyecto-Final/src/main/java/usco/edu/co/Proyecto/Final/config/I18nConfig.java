@@ -10,9 +10,15 @@ import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 
 import java.util.Locale;
 
+/**
+ * Configura la seleccion y el cambio de idioma de la aplicacion.
+ */
 @Configuration
 public class I18nConfig implements WebMvcConfigurer {
 
+    /**
+     * Configura el idioma predeterminado y permite conservar la preferencia del usuario.
+     */
     @Bean
     public LocaleResolver localeResolver() {
         SessionLocaleResolver resolver = new SessionLocaleResolver();
@@ -20,6 +26,9 @@ public class I18nConfig implements WebMvcConfigurer {
         return resolver;
     }
 
+    /**
+     * Crea el interceptor que cambia el idioma cuando la solicitud incluye el parametro correspondiente.
+     */
     @Bean
     public LocaleChangeInterceptor localeChangeInterceptor() {
         LocaleChangeInterceptor interceptor = new LocaleChangeInterceptor();
@@ -27,6 +36,9 @@ public class I18nConfig implements WebMvcConfigurer {
         return interceptor;
     }
 
+    /**
+     * Registra el interceptor encargado de procesar los cambios de idioma.
+     */
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(localeChangeInterceptor());

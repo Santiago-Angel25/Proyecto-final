@@ -16,6 +16,9 @@ import lombok.ToString;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Representa el carrito de compras asignado a un usuario.
+ */
 @Entity
 @Data
 public class Carrito {

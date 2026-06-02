@@ -7,19 +7,33 @@ import usco.edu.co.Proyecto.Final.repository.ImagenInicioRepository;
 
 import java.util.List;
 
+/**
+ * Gestiona las imagenes configurables que aparecen en la pagina principal.
+ */
 @Service
 public class ImagenInicioService {
 
     private final ImagenInicioRepository imagenInicioRepository;
+    private final AuditoriaService auditoriaService;
 
-    public ImagenInicioService(ImagenInicioRepository imagenInicioRepository) {
+    /**
+     * Inicializa ImagenInicioService con las dependencias necesarias para su funcionamiento.
+     */
+    public ImagenInicioService(ImagenInicioRepository imagenInicioRepository, AuditoriaService auditoriaService) {
         this.imagenInicioRepository = imagenInicioRepository;
+        this.auditoriaService = auditoriaService;
     }
 
+    /**
+     * Obtiene los registros disponibles de las imagenes configurables del inicio.
+     */
     public List<ImagenInicio> listar() {
         return imagenInicioRepository.findAll();
     }
 
+    /**
+     * Actualiza la informacion de las imagenes configurables del inicio segun los datos recibidos.
+     */
     public ImagenInicio actualizar(String clave, ImagenInicioRequest request) {
         ImagenInicio imagen = imagenInicioRepository.findByClave(clave).orElseGet(() -> {
             ImagenInicio nueva = new ImagenInicio();
@@ -28,6 +42,8 @@ public class ImagenInicioService {
         });
         imagen.setTitulo(request.titulo() == null ? "" : request.titulo().trim());
         imagen.setImagenUrl(request.imagenUrl().trim());
-        return imagenInicioRepository.save(imagen);
+        ImagenInicio guardada = imagenInicioRepository.save(imagen);
+        auditoriaService.registrar("ACTUALIZAR", "IMAGEN_INICIO", guardada.getId(), "Imagen de inicio actualizada: " + clave);
+        return guardada;
     }
 }

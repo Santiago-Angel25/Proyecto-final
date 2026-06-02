@@ -22,19 +22,30 @@ import usco.edu.co.Proyecto.Final.security.JwtUtil;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Gestiona el registro, la autenticacion y la actualizacion de los perfiles de usuario.
+ */
 @Service
 public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
+    private final AuditoriaService auditoriaService;
 
-    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder, JwtUtil jwtUtil) {
+    /**
+     * Inicializa UsuarioService con las dependencias necesarias para su funcionamiento.
+     */
+    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder, JwtUtil jwtUtil, AuditoriaService auditoriaService) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtil = jwtUtil;
+        this.auditoriaService = auditoriaService;
     }
 
+    /**
+     * Registra la informacion necesaria en los usuarios.
+     */
     public Usuario registrar(UsuarioRegistroRequest request) {
         if (usuarioRepository.findByCorreo(request.correo()).isPresent()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Correo ya registrado");
@@ -52,9 +63,14 @@ public class UsuarioService {
         usuario.setRol("COMPRADOR");
         usuario.setSolicitudVendedor(null);
 
-        return usuarioRepository.save(usuario);
+        Usuario guardado = usuarioRepository.save(usuario);
+        auditoriaService.registrar("CREAR", "USUARIO", guardado.getId(), "Registro de usuario", guardado);
+        return guardado;
     }
 
+    /**
+     * Valida las credenciales, inicia la sesion del usuario y genera su token de acceso.
+     */
     public Map<String, Object> login(LoginRequest request, HttpServletRequest servletRequest) {
         Usuario usuario = usuarioRepository.findByCorreo(request.correo())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
@@ -75,16 +91,25 @@ public class UsuarioService {
         );
     }
 
+    /**
+     * Obtiene un usuario registrado a partir de su identificador.
+     */
     public Usuario buscarPorId(Long id) {
         return usuarioRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
     }
 
+    /**
+     * Obtiene un usuario registrado a partir de su correo electronico.
+     */
     public Usuario buscarPorCorreo(String correo) {
         return usuarioRepository.findByCorreo(correo)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
     }
 
+    /**
+     * Obtiene el usuario autenticado actualmente o informa si la sesion no es valida.
+     */
     public Usuario obtenerUsuarioActual(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated() || "anonymousUser".equals(authentication.getName())) {
             return null;
@@ -93,6 +118,9 @@ public class UsuarioService {
         return usuarioRepository.findByCorreo(authentication.getName()).orElse(null);
     }
 
+    /**
+     * Actualiza los datos editables del perfil del usuario autenticado.
+     */
     public Usuario actualizarPerfil(Authentication authentication, UsuarioPerfilRequest request) {
         Usuario usuario = obtenerUsuarioActual(authentication);
         if (usuario == null) {
@@ -115,9 +143,14 @@ public class UsuarioService {
             usuario.setFotoTiendaUrl(request.fotoTiendaUrl().trim());
         }
 
-        return usuarioRepository.save(usuario);
+        Usuario guardado = usuarioRepository.save(usuario);
+        auditoriaService.registrar("ACTUALIZAR_PERFIL", "USUARIO", guardado.getId(), "Perfil actualizado", guardado);
+        return guardado;
     }
 
+    /**
+     * Valida la contrasena actual y almacena la nueva contrasena de forma segura.
+     */
     public void cambiarPassword(Authentication authentication, CambiarPasswordRequest request) {
         Usuario usuario = obtenerUsuarioActual(authentication);
         if (usuario == null) {
@@ -128,6 +161,7 @@ public class UsuarioService {
         }
         usuario.setPassword(passwordEncoder.encode(request.passwordNueva()));
         usuarioRepository.save(usuario);
+        auditoriaService.registrar("CAMBIAR_PASSWORD", "USUARIO", usuario.getId(), "Contrasena actualizada", usuario);
     }
 
     private boolean passwordValido(String rawPassword, Usuario usuario) {
@@ -150,6 +184,9 @@ public class UsuarioService {
         return false;
     }
 
+    /**
+     * Crea la autenticacion de Spring Security y la conserva dentro de la sesion HTTP.
+     */
     public void autenticarEnSesion(Usuario usuario, HttpServletRequest request) {
         autenticarUsuario(usuario, request);
     }
@@ -176,6 +213,9 @@ public class UsuarioService {
         return rol.replace("ROLE_", "").trim().toUpperCase();
     }
 
+    /**
+     * Determina la pagina de destino adecuada segun el rol del usuario.
+     */
     public String rutaPorRol(String rol) {
         return switch (normalizarRol(rol)) {
             case "ADMIN", "ADMINISTRADOR" -> "/panel-admin";

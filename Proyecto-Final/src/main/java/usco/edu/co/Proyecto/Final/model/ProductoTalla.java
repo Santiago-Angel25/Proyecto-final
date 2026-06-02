@@ -11,6 +11,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import lombok.Data;
 
+/**
+ * Representa el inventario disponible de un producto para una talla determinada.
+ */
 @Entity
 @Data
 public class ProductoTalla {

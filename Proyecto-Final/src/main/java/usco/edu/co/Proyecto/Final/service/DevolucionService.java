@@ -15,23 +15,35 @@ import usco.edu.co.Proyecto.Final.repository.DevolucionRepository;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Gestiona las solicitudes de devolucion y sus cambios de estado.
+ */
 @Service
 public class DevolucionService {
 
     private final DevolucionRepository devolucionRepository;
     private final DetallePedidoRepository detallePedidoRepository;
     private final AuthUsuarioService authUsuarioService;
+    private final AuditoriaService auditoriaService;
 
+    /**
+     * Inicializa DevolucionService con las dependencias necesarias para su funcionamiento.
+     */
     public DevolucionService(
             DevolucionRepository devolucionRepository,
             DetallePedidoRepository detallePedidoRepository,
-            AuthUsuarioService authUsuarioService
+            AuthUsuarioService authUsuarioService,
+            AuditoriaService auditoriaService
     ) {
         this.devolucionRepository = devolucionRepository;
         this.detallePedidoRepository = detallePedidoRepository;
         this.authUsuarioService = authUsuarioService;
+        this.auditoriaService = auditoriaService;
     }
 
+    /**
+     * Registra una solicitud de devolucion para un producto comprado y entregado.
+     */
     public Devolucion solicitar(DevolucionRequest request, Authentication authentication) {
         Usuario comprador = authUsuarioService.obtenerUsuario(authentication);
         DetallePedido detalle = detallePedidoRepository.findById(request.detallePedidoId())
@@ -55,23 +67,37 @@ public class DevolucionService {
         devolucion.setMotivo(request.motivo().trim());
         devolucion.setEstado("SOLICITADA");
         devolucion.setFechaSolicitud(LocalDateTime.now());
-        return devolucionRepository.save(devolucion);
+        Devolucion guardada = devolucionRepository.save(devolucion);
+        auditoriaService.registrar("CREAR", "DEVOLUCION", guardada.getId(), "Solicitud de devolucion creada", comprador);
+        return guardada;
     }
 
+    /**
+     * Obtiene las solicitudes de devolucion creadas por el comprador autenticado.
+     */
     public List<Devolucion> misDevoluciones(Authentication authentication) {
         Usuario comprador = authUsuarioService.obtenerUsuario(authentication);
         return devolucionRepository.findByDetallePedidoPedidoUsuarioIdOrderByFechaSolicitudDesc(comprador.getId());
     }
 
+    /**
+     * Obtiene las devoluciones asociadas a productos del vendedor autenticado.
+     */
     public List<Devolucion> devolucionesVendedor(Authentication authentication) {
         Usuario vendedor = authUsuarioService.obtenerUsuario(authentication);
         return devolucionRepository.findByVendedorId(vendedor.getId());
     }
 
+    /**
+     * Obtiene todas las solicitudes registradas para la gestion administrativa de las devoluciones.
+     */
     public List<Devolucion> listarTodas() {
         return devolucionRepository.findAllByOrderByFechaSolicitudDesc();
     }
 
+    /**
+     * Actualiza el estado de las devoluciones verificando que pertenezca al vendedor autenticado.
+     */
     public Devolucion actualizarEstadoVendedor(Long id, EstadoDevolucionRequest request, Authentication authentication) {
         Usuario vendedor = authUsuarioService.obtenerUsuario(authentication);
         Devolucion devolucion = buscar(id);
@@ -82,6 +108,9 @@ public class DevolucionService {
         return cambiarEstado(devolucion, request.estado());
     }
 
+    /**
+     * Actualiza el estado de las devoluciones desde el panel administrativo.
+     */
     public Devolucion actualizarEstadoAdmin(Long id, EstadoDevolucionRequest request) {
         return cambiarEstado(buscar(id), request.estado());
     }
@@ -94,9 +123,14 @@ public class DevolucionService {
     private Devolucion cambiarEstado(Devolucion devolucion, String estado) {
         String estadoNormalizado = normalizarEstado(estado);
         validarAvanceEstado(devolucion.getEstado(), estadoNormalizado);
+        String estadoAnterior = devolucion.getEstado();
         devolucion.setEstado(estadoNormalizado);
         devolucion.setFechaActualizacion(LocalDateTime.now());
-        return devolucionRepository.save(devolucion);
+        Devolucion guardada = devolucionRepository.save(devolucion);
+        if (!estadoNormalizado.equals(estadoAnterior)) {
+            auditoriaService.registrar("CAMBIAR_ESTADO", "DEVOLUCION", guardada.getId(), "Estado: " + estadoAnterior + " -> " + estadoNormalizado);
+        }
+        return guardada;
     }
 
     private void validarAvanceEstado(String estadoActual, String estadoNuevo) {

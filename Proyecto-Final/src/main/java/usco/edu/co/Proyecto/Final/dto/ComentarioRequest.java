@@ -6,6 +6,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+/**
+ * Agrupa y valida los datos necesarios para publicar un comentario.
+ */
 public record ComentarioRequest(
         @NotNull(message = "El producto es obligatorio")
         Long productoId,

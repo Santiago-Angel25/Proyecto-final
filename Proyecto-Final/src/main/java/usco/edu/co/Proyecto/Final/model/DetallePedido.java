@@ -13,6 +13,9 @@ import lombok.Data;
 
 import java.math.BigDecimal;
 
+/**
+ * Representa un producto comprado como parte de un pedido.
+ */
 @Entity
 @Data
 public class DetallePedido {

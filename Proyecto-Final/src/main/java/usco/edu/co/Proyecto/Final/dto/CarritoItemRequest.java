@@ -3,6 +3,9 @@ package usco.edu.co.Proyecto.Final.dto;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
+/**
+ * Agrupa y valida los datos necesarios para modificar un producto del carrito.
+ */
 public record CarritoItemRequest(
         @NotNull(message = "El producto es obligatorio")
         Long productoId,

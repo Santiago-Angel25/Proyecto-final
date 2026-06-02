@@ -13,12 +13,18 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
+/**
+ * Valida y almacena las imagenes cargadas desde la aplicacion.
+ */
 @Service
 public class FileUploadService {
 
     private static final Set<String> EXTENSIONES_PERMITIDAS = Set.of("jpg", "jpeg", "png", "webp", "gif");
     private final Path uploadRoot = Path.of("uploads").toAbsolutePath().normalize();
 
+    /**
+     * Valida y almacena una imagen cargada por el usuario en la carpeta indicada.
+     */
     public String guardarImagen(MultipartFile archivo, String carpeta) {
         if (archivo == null || archivo.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debes seleccionar una imagen");

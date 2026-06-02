@@ -4,6 +4,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+/**
+ * Agrupa y valida los datos necesarios para crear o editar un banner.
+ */
 public record BannerCarruselRequest(
         @Size(max = 150, message = "El titulo no puede superar 150 caracteres")
         String titulo,

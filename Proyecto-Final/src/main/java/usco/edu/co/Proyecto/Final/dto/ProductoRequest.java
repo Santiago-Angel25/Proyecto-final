@@ -11,6 +11,9 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.List;
 
+/**
+ * Agrupa y valida los datos necesarios para crear o editar un producto.
+ */
 public record ProductoRequest(
         @NotBlank(message = "El nombre del producto es obligatorio")
         @Size(min = 3, max = 150, message = "El nombre debe tener entre 3 y 150 caracteres")

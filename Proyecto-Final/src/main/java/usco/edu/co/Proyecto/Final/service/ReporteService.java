@@ -38,6 +38,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+/**
+ * Genera facturas y reportes PDF para compradores, vendedores y administradores.
+ */
 @Service
 public class ReporteService {
 
@@ -46,11 +49,17 @@ public class ReporteService {
     private final PedidoRepository pedidoRepository;
     private final AuthUsuarioService authUsuarioService;
 
+    /**
+     * Inicializa ReporteService con las dependencias necesarias para su funcionamiento.
+     */
     public ReporteService(PedidoRepository pedidoRepository, AuthUsuarioService authUsuarioService) {
         this.pedidoRepository = pedidoRepository;
         this.authUsuarioService = authUsuarioService;
     }
 
+    /**
+     * Genera el reporte PDF con todos los pedidos para el administrador.
+     */
     public byte[] generarReporteAdminPedidos() {
         List<Pedido> pedidos = pedidoRepository.findAllByOrderByFechaPedidoDesc();
         List<Map<String, ?>> filas = new ArrayList<>();
@@ -73,6 +82,9 @@ public class ReporteService {
         return generarPdf("Reporte administrativo de pedidos", subtitulo, columnas, filas);
     }
 
+    /**
+     * Genera el reporte PDF de ventas correspondiente al vendedor autenticado.
+     */
     public byte[] generarReporteVendedorPedidos(Authentication authentication) {
         Usuario vendedor = authUsuarioService.obtenerUsuario(authentication);
         List<Pedido> pedidos = pedidoRepository.findPedidosPorVendedor(vendedor.getId());
@@ -108,6 +120,9 @@ public class ReporteService {
         return generarPdf(titulo, subtitulo, columnas, filas);
     }
 
+    /**
+     * Genera la factura PDF de un pedido cuando el usuario tiene permiso para consultarlo.
+     */
     public byte[] generarFacturaPedido(Long pedidoId, Authentication authentication) {
         Usuario usuario = authUsuarioService.obtenerUsuario(authentication);
         Pedido pedido = pedidoRepository.findById(pedidoId)

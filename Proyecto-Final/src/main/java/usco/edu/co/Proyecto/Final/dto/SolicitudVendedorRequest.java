@@ -4,6 +4,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+/**
+ * Agrupa y valida los datos comerciales enviados por un aspirante a vendedor.
+ */
 public record SolicitudVendedorRequest(
         @NotBlank(message = "El nombre de la tienda es obligatorio")
         @Size(min = 3, max = 80, message = "El nombre de la tienda debe tener entre 3 y 80 caracteres")

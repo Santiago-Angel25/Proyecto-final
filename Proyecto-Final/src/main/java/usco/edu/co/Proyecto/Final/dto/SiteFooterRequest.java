@@ -2,6 +2,9 @@ package usco.edu.co.Proyecto.Final.dto;
 
 import jakarta.validation.constraints.Size;
 
+/**
+ * Agrupa los textos y enlaces editables del footer del sitio.
+ */
 public record SiteFooterRequest(
         @Size(max = 600) String descripcion,
         @Size(max = 80) String hombreTitulo,

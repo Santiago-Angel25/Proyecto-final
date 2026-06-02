@@ -5,6 +5,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
 
+/**
+ * Actualiza el esquema de la base de datos con las columnas requeridas por las funciones de pedidos y productos.
+ */
 @Configuration
 public class DatabaseMigrationConfig {
 

@@ -14,6 +14,9 @@ import usco.edu.co.Proyecto.Final.service.UsuarioService;
 
 import java.io.IOException;
 
+/**
+ * Procesa el resultado del inicio de sesion con Google y decide la redireccion adecuada.
+ */
 @Component
 public class GoogleOAuth2SuccessHandler implements AuthenticationSuccessHandler {
 
@@ -25,11 +28,17 @@ public class GoogleOAuth2SuccessHandler implements AuthenticationSuccessHandler 
     private final UsuarioRepository usuarioRepository;
     private final UsuarioService usuarioService;
 
+    /**
+     * Inicializa GoogleOAuth2SuccessHandler con las dependencias necesarias para su funcionamiento.
+     */
     public GoogleOAuth2SuccessHandler(UsuarioRepository usuarioRepository, UsuarioService usuarioService) {
         this.usuarioRepository = usuarioRepository;
         this.usuarioService = usuarioService;
     }
 
+    /**
+     * Procesa el inicio de sesion con Google y redirige al usuario segun su estado de registro.
+     */
     @Override
     public void onAuthenticationSuccess(
             HttpServletRequest request,

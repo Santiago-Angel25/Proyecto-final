@@ -21,6 +21,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Gestiona la creacion, consulta y seguimiento de los pedidos.
+ */
 @Service
 public class PedidoService {
 
@@ -28,19 +31,28 @@ public class PedidoService {
     private final CarritoRepository carritoRepository;
     private final ProductoRepository productoRepository;
     private final AuthUsuarioService authUsuarioService;
+    private final AuditoriaService auditoriaService;
 
+    /**
+     * Inicializa PedidoService con las dependencias necesarias para su funcionamiento.
+     */
     public PedidoService(
             PedidoRepository pedidoRepository,
             CarritoRepository carritoRepository,
             ProductoRepository productoRepository,
-            AuthUsuarioService authUsuarioService
+            AuthUsuarioService authUsuarioService,
+            AuditoriaService auditoriaService
     ) {
         this.pedidoRepository = pedidoRepository;
         this.carritoRepository = carritoRepository;
         this.productoRepository = productoRepository;
         this.authUsuarioService = authUsuarioService;
+        this.auditoriaService = auditoriaService;
     }
 
+    /**
+     * Crea un pedido con los productos del carrito, descuenta el inventario y registra el pago.
+     */
     @Transactional
     public Pedido crearDesdeCarrito(PedidoRequest request, Authentication authentication) {
         Usuario usuario = authUsuarioService.obtenerUsuario(authentication);
@@ -96,23 +108,36 @@ public class PedidoService {
         Pedido pedidoGuardado = pedidoRepository.save(pedido);
         carrito.getDetalles().clear();
         carritoRepository.save(carrito);
+        auditoriaService.registrar("CREAR", "PEDIDO", pedidoGuardado.getId(), "Pedido pagado por total " + pedidoGuardado.getTotal(), usuario);
         return pedidoGuardado;
     }
 
+    /**
+     * Obtiene el historial de pedidos realizados por el usuario autenticado.
+     */
     public List<Pedido> misPedidos(Authentication authentication) {
         Usuario usuario = authUsuarioService.obtenerUsuario(authentication);
         return pedidoRepository.findByUsuarioIdOrderByFechaPedidoDesc(usuario.getId());
     }
 
+    /**
+     * Obtiene los pedidos que contienen productos del vendedor autenticado.
+     */
     public List<Pedido> pedidosVendedor(Authentication authentication) {
         Usuario vendedor = authUsuarioService.obtenerUsuario(authentication);
         return pedidoRepository.findPedidosPorVendedor(vendedor.getId());
     }
 
+    /**
+     * Obtiene todos los pedidos registrados en la aplicacion.
+     */
     public List<Pedido> listarTodos() {
         return pedidoRepository.findAllByOrderByFechaPedidoDesc();
     }
 
+    /**
+     * Actualiza el estado de los pedidos verificando que pertenezca al vendedor autenticado.
+     */
     public Pedido actualizarEstadoEnvioVendedor(Long pedidoId, EstadoEnvioRequest request, Authentication authentication) {
         Usuario vendedor = authUsuarioService.obtenerUsuario(authentication);
         Pedido pedido = buscarPedido(pedidoId);
@@ -128,6 +153,9 @@ public class PedidoService {
         return actualizarEstadoPedido(pedido, request.estadoEnvio());
     }
 
+    /**
+     * Actualiza el estado de envio de un pedido desde el panel administrativo.
+     */
     public Pedido actualizarEstadoEnvioAdmin(Long pedidoId, EstadoEnvioRequest request) {
         return actualizarEstadoPedido(buscarPedido(pedidoId), request.estadoEnvio());
     }
@@ -197,6 +225,7 @@ public class PedidoService {
             return pedido;
         }
 
+        String estadoAnterior = pedido.getEstadoEnvio();
         pedido.setEstadoEnvio(estadoNormalizado);
         LocalDateTime ahora = LocalDateTime.now();
         if ("PREPARANDO".equals(estadoNormalizado) && pedido.getFechaPreparando() == null) {
@@ -211,6 +240,8 @@ public class PedidoService {
                 pedido.setFechaEntregado(ahora);
             }
         }
-        return pedidoRepository.save(pedido);
+        Pedido guardado = pedidoRepository.save(pedido);
+        auditoriaService.registrar("CAMBIAR_ESTADO", "PEDIDO", guardado.getId(), "Envio: " + estadoAnterior + " -> " + estadoNormalizado);
+        return guardado;
     }
 }

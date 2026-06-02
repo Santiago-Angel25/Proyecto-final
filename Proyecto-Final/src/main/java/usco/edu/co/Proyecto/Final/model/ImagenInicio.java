@@ -7,6 +7,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import lombok.Data;
 
+/**
+ * Representa una imagen editable utilizada en una seccion de la pagina principal.
+ */
 @Entity
 @Data
 public class ImagenInicio {

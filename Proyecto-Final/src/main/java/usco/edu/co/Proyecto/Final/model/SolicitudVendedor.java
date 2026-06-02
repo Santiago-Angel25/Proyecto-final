@@ -10,6 +10,9 @@ import jakarta.persistence.OneToOne;
 import lombok.Data;
 import lombok.ToString;
 
+/**
+ * Representa la solicitud de un usuario para obtener permisos de vendedor.
+ */
 @Entity
 @Data
 public class SolicitudVendedor {

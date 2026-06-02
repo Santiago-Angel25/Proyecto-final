@@ -6,6 +6,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import lombok.Data;
 
+/**
+ * Representa un banner configurable que puede mostrarse en el carrusel principal.
+ */
 @Entity
 @Data
 public class BannerCarrusel {

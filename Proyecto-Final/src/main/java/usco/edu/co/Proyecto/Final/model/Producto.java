@@ -17,6 +17,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Representa un producto publicado por un vendedor con precio, inventario e imagenes.
+ */
 @Entity
 @Data
 public class Producto {

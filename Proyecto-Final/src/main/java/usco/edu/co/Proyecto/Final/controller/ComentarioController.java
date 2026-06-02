@@ -16,6 +16,9 @@ import org.springframework.web.bind.annotation.RestController;
 import usco.edu.co.Proyecto.Final.dto.ComentarioRequest;
 import usco.edu.co.Proyecto.Final.service.ComentarioService;
 
+/**
+ * Expone las operaciones para consultar y publicar comentarios sobre productos.
+ */
 @RestController
 @RequestMapping("/api/comentarios")
 @Tag(name = "Comentarios", description = "Resenas y calificaciones de productos")
@@ -23,16 +26,25 @@ public class ComentarioController {
 
     private final ComentarioService comentarioService;
 
+    /**
+     * Inicializa ComentarioController con las dependencias necesarias para su funcionamiento.
+     */
     public ComentarioController(ComentarioService comentarioService) {
         this.comentarioService = comentarioService;
     }
 
+    /**
+     * Obtiene los comentarios publicados para un producto, ordenados desde el mas reciente.
+     */
     @GetMapping("/producto/{productoId}")
     @Operation(summary = "Listar comentarios por producto", description = "Retorna resenas y calificaciones visibles para un producto.")
     public ResponseEntity<?> listarPorProducto(@PathVariable Long productoId) {
         return ResponseEntity.ok(comentarioService.listarPorProducto(productoId));
     }
 
+    /**
+     * Valida los datos recibidos y crea un nuevo registro relacionado con los comentarios de productos.
+     */
     @PostMapping
     @Operation(summary = "Crear comentario", description = "Permite comentar y calificar un producto comprado.")
     @SecurityRequirement(name = "sessionAuth")

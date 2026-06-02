@@ -14,6 +14,9 @@ import usco.edu.co.Proyecto.Final.repository.UsuarioRepository;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Construye el perfil publico de un vendedor con sus productos y valoraciones.
+ */
 @Service
 public class VendedorPerfilService {
     private final UsuarioRepository usuarioRepository;
@@ -21,6 +24,9 @@ public class VendedorPerfilService {
     private final DetallePedidoRepository detallePedidoRepository;
     private final ComentarioRepository comentarioRepository;
 
+    /**
+     * Inicializa VendedorPerfilService con las dependencias necesarias para su funcionamiento.
+     */
     public VendedorPerfilService(
             UsuarioRepository usuarioRepository,
             ProductoRepository productoRepository,
@@ -33,6 +39,9 @@ public class VendedorPerfilService {
         this.comentarioRepository = comentarioRepository;
     }
 
+    /**
+     * Obtiene la informacion publica, los productos y las valoraciones de un vendedor.
+     */
     public Map<String, Object> perfil(Long vendedorId) {
         Usuario vendedor = usuarioRepository.findById(vendedorId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Vendedor no encontrado"));

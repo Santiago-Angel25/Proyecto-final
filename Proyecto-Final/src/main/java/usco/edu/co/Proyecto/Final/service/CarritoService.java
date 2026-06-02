@@ -14,6 +14,9 @@ import usco.edu.co.Proyecto.Final.model.Usuario;
 import usco.edu.co.Proyecto.Final.repository.CarritoRepository;
 import usco.edu.co.Proyecto.Final.repository.ProductoRepository;
 
+/**
+ * Gestiona los productos, cantidades y eliminaciones del carrito de compras.
+ */
 @Service
 public class CarritoService {
 
@@ -21,6 +24,9 @@ public class CarritoService {
     private final ProductoRepository productoRepository;
     private final AuthUsuarioService authUsuarioService;
 
+    /**
+     * Inicializa CarritoService con las dependencias necesarias para su funcionamiento.
+     */
     public CarritoService(
             CarritoRepository carritoRepository,
             ProductoRepository productoRepository,
@@ -31,11 +37,17 @@ public class CarritoService {
         this.authUsuarioService = authUsuarioService;
     }
 
+    /**
+     * Obtiene el carrito de compras del usuario autenticado y lo crea si todavia no existe.
+     */
     @Transactional(readOnly = true)
     public Carrito ver(Authentication authentication) {
         return obtenerOCrearCarrito(authUsuarioService.obtenerUsuario(authentication));
     }
 
+    /**
+     * Agrega el elemento solicitado a el carrito de compras del usuario autenticado.
+     */
     @Transactional
     public Carrito agregar(CarritoItemRequest request, Authentication authentication) {
         Usuario usuario = authUsuarioService.obtenerUsuario(authentication);
@@ -75,6 +87,9 @@ public class CarritoService {
         return carritoRepository.save(carrito);
     }
 
+    /**
+     * Actualiza la informacion del carrito de compras segun los datos recibidos.
+     */
     @Transactional
     public Carrito actualizarCantidad(Long productoId, CarritoItemRequest request, Authentication authentication) {
         Carrito carrito = ver(authentication);
@@ -97,6 +112,9 @@ public class CarritoService {
         return carritoRepository.save(carrito);
     }
 
+    /**
+     * Elimina el elemento solicitado de el carrito de compras del usuario autenticado.
+     */
     @Transactional
     public Carrito quitar(Long productoId, Authentication authentication) {
         Carrito carrito = ver(authentication);
@@ -104,6 +122,9 @@ public class CarritoService {
         return carritoRepository.save(carrito);
     }
 
+    /**
+     * Elimina todos los productos almacenados en el carrito del usuario autenticado.
+     */
     @Transactional
     public void vaciar(Authentication authentication) {
         Carrito carrito = ver(authentication);

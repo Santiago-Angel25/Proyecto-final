@@ -18,10 +18,16 @@ import usco.edu.co.Proyecto.Final.repository.UsuarioRepository;
 import usco.edu.co.Proyecto.Final.security.JwtAuthenticationFilter;
 import usco.edu.co.Proyecto.Final.security.GoogleOAuth2SuccessHandler;
 
+/**
+ * Define las reglas de acceso, los roles permitidos y los mecanismos de autenticacion.
+ */
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
 
+    /**
+     * Configura las rutas publicas, los permisos por rol y los mecanismos de autenticacion de la aplicacion.
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
@@ -110,6 +116,9 @@ public class SecurityConfig {
                 .build();
     }
 
+    /**
+     * Carga los datos de autenticacion de un usuario a partir de su correo electronico.
+     */
     @Bean
     public UserDetailsService userDetailsService(UsuarioRepository usuarioRepository) {
         return username -> usuarioRepository.findByCorreo(username)
@@ -120,6 +129,9 @@ public class SecurityConfig {
                 .orElseThrow(() -> new org.springframework.security.core.userdetails.UsernameNotFoundException("Usuario no encontrado"));
     }
 
+    /**
+     * Redirige al usuario al panel correspondiente despues de iniciar sesion correctamente.
+     */
     @Bean
     public AuthenticationSuccessHandler successHandler() {
         return (request, response, authentication) -> {
@@ -139,11 +151,17 @@ public class SecurityConfig {
         };
     }
 
+    /**
+     * Expone el administrador de autenticacion utilizado por Spring Security.
+     */
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
         return configuration.getAuthenticationManager();
     }
 
+    /**
+     * Crea el codificador utilizado para proteger las contrasenas almacenadas.
+     */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return PasswordEncoderFactories.createDelegatingPasswordEncoder();

@@ -14,6 +14,9 @@ import usco.edu.co.Proyecto.Final.repository.ProductoRepository;
 
 import java.util.List;
 
+/**
+ * Gestiona la consulta y publicacion de comentarios sobre productos comprados.
+ */
 @Service
 public class ComentarioService {
 
@@ -21,23 +24,35 @@ public class ComentarioService {
     private final ProductoRepository productoRepository;
     private final AuthUsuarioService authUsuarioService;
     private final DetallePedidoRepository detallePedidoRepository;
+    private final AuditoriaService auditoriaService;
 
+    /**
+     * Inicializa ComentarioService con las dependencias necesarias para su funcionamiento.
+     */
     public ComentarioService(
             ComentarioRepository comentarioRepository,
             ProductoRepository productoRepository,
             AuthUsuarioService authUsuarioService,
-            DetallePedidoRepository detallePedidoRepository
+            DetallePedidoRepository detallePedidoRepository,
+            AuditoriaService auditoriaService
     ) {
         this.comentarioRepository = comentarioRepository;
         this.productoRepository = productoRepository;
         this.authUsuarioService = authUsuarioService;
         this.detallePedidoRepository = detallePedidoRepository;
+        this.auditoriaService = auditoriaService;
     }
 
+    /**
+     * Obtiene los comentarios publicados para un producto, ordenados desde el mas reciente.
+     */
     public List<Comentario> listarPorProducto(Long productoId) {
         return comentarioRepository.findByProductoIdOrderByFechaComentarioDesc(productoId);
     }
 
+    /**
+     * Valida los datos recibidos y crea un nuevo registro relacionado con los comentarios de productos.
+     */
     public Comentario crear(ComentarioRequest request, Authentication authentication) {
         Usuario usuario = authUsuarioService.obtenerUsuario(authentication);
         Producto producto = productoRepository.findById(request.productoId())
@@ -52,6 +67,8 @@ public class ComentarioService {
         comentario.setProducto(producto);
         comentario.setComentario(request.comentario().trim());
         comentario.setCalificacion(request.calificacion());
-        return comentarioRepository.save(comentario);
+        Comentario guardado = comentarioRepository.save(comentario);
+        auditoriaService.registrar("CREAR", "COMENTARIO", guardado.getId(), "Comentario creado para producto " + producto.getId(), usuario);
+        return guardado;
     }
 }
